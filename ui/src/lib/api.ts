@@ -1,4 +1,4 @@
-import type { ApiUser } from "@/lib/types";
+import type { ApiUrl, ApiUser, PaginationMeta } from "@/lib/types";
 
 export async function fetchAuth(): Promise<{ data: ApiUser | null }> {
   const res = await fetch("/api/auth");
@@ -19,5 +19,32 @@ export async function postLogin(
 
 export async function postLogout(): Promise<{ data: null }> {
   const res = await fetch("/api/auth/logout", { method: "POST" });
+  return res.json();
+}
+
+export async function createUrl(url: string): Promise<{ data: ApiUrl }> {
+  const res = await fetch("/api/apps/urls", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!res.ok) throw new Error("Failed to create URL");
+  return res.json();
+}
+
+export async function fetchUrls(params: {
+  page?: number;
+  search?: string;
+}): Promise<{ data: ApiUrl[]; meta: PaginationMeta }> {
+  const searchParams = new URLSearchParams();
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.search) searchParams.set("search", params.search);
+  const res = await fetch(`/api/apps/urls?${searchParams.toString()}`);
+  return res.json();
+}
+
+export async function resolveSlug(slug: string): Promise<{ data: ApiUrl }> {
+  const res = await fetch(`/api/apps/urls/${slug}`);
+  if (!res.ok) throw new Error("URL not found");
   return res.json();
 }

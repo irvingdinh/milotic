@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 
+import { AppsModule } from './apps/apps.module';
 import { CoreModule } from './core/core.module';
-import { UserModule } from './user/user.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
-  imports: [CoreModule, UserModule],
+  imports: [AppsModule, CoreModule, UsersModule],
 })
 export class AppModule {}

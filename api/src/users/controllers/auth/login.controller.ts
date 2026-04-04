@@ -7,12 +7,18 @@ import {
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
+import { IsNotEmpty, IsString } from 'class-validator';
 import type { Response } from 'express';
 
 import { FirebaseService } from '../../../core/services/external/firebase.service';
-import { LoginDto } from '../../dto/login.dto';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
+
+class LoginDto {
+  @IsString()
+  @IsNotEmpty()
+  idToken: string;
+}
 
 @Controller('/api/auth/login')
 export class LoginController {

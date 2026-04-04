@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 
 import { AppLayout } from "@/components/app-layout";
 import { AuthGuard } from "@/components/auth-guard.tsx";
@@ -7,22 +7,33 @@ import { PageMetadataProvider } from "@/components/page-metadata-provider.tsx";
 
 const WelcomePage = lazy(() => import("./pages/welcome-page"));
 const ProfileEditPage = lazy(() => import("./pages/profile-edit-page"));
+const UrlPage = lazy(() => import("./apps/urls/pages/url-page"));
+const UrlsPage = lazy(() => import("./apps/urls/pages/urls-page"));
+
+const LayoutWrapper = () => (
+  <PageMetadataProvider>
+    <AppLayout>
+      <Outlet />
+    </AppLayout>
+  </PageMetadataProvider>
+);
 
 export const Router = () => {
   return (
     <BrowserRouter>
       <Suspense>
-        <PageMetadataProvider>
-          <AppLayout>
-            <Routes>
-              <Route path="/" element={<WelcomePage />} />
+        <Routes>
+          <Route path="/r/:slug" element={<UrlPage />} />
 
-              <Route element={<AuthGuard />}>
-                <Route path="/profile" element={<ProfileEditPage />} />
-              </Route>
-            </Routes>
-          </AppLayout>
-        </PageMetadataProvider>
+          <Route element={<LayoutWrapper />}>
+            <Route path="/" element={<WelcomePage />} />
+            <Route path="/app/urls" element={<UrlsPage />} />
+
+            <Route element={<AuthGuard />}>
+              <Route path="/profile" element={<ProfileEditPage />} />
+            </Route>
+          </Route>
+        </Routes>
       </Suspense>
     </BrowserRouter>
   );

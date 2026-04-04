@@ -16,4 +16,4 @@ import { UserService } from './services/user.service';
   controllers: [...controllers],
   providers: [AuthService, UserService],
 })
-export class UserModule {}
+export class UsersModule {}
