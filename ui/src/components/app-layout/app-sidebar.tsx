@@ -1,4 +1,4 @@
-import { Link04Icon } from "@hugeicons/core-free-icons";
+import { Link04Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "react-router";
 
@@ -26,6 +26,14 @@ export const AppSidebar = () => {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/pastes">
+                  <HugeiconsIcon icon={Note01Icon} className="size-4" />
+                  Pastes
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <Link to="/app/urls">
