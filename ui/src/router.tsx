@@ -15,11 +15,11 @@ export const Router = () => {
         <PageMetadataProvider>
           <AppLayout>
             <Routes>
-            <Route path="/" element={<WelcomePage />} />
+              <Route path="/" element={<WelcomePage />} />
 
-            <Route element={<AuthGuard />}>
-              <Route path="/profile" element={<ProfileEditPage />} />
-            </Route>
+              <Route element={<AuthGuard />}>
+                <Route path="/profile" element={<ProfileEditPage />} />
+              </Route>
             </Routes>
           </AppLayout>
         </PageMetadataProvider>

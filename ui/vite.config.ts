@@ -12,4 +12,12 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    port: 35000,
+    proxy: {
+      "/api": {
+        target: "http://localhost:35010",
+      },
+    },
+  },
 });

@@ -10,7 +10,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
       <AppSidebar />
 
       <SidebarInset>
-        <AppHeader  />
+        <AppHeader />
 
         {children}
       </SidebarInset>
