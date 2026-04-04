@@ -1,0 +1,14 @@
+# CLAUDE.md
+
+## Rules of Work
+
+- Always load these skills, no matter what you're doing:
+  - [firebase-auth-basics](.claude/skills/firebase-auth-basics)
+  - [firebase-basics](.claude/skills/firebase-basics)
+  - [firebase-firestore-standard](.claude/skills/firebase-firestore-standard)
+  - [firebase-hosting-basics](.claude/skills/firebase-hosting-basics)
+  - [frontend-design](.claude/skills/frontend-design)
+  - [playwright-cli](.claude/skills/playwright-cli)
+  - [vercel-react-best-practices](.claude/skills/vercel-react-best-practices)
+  - [web-design-guidelines](.claude/skills/web-design-guidelines)
+- Always test your implementation with `playwright-cli`. All assets, including snapshots, screenshots, and downloads, must be placed inside the gitignored `.playwright-cli` folder.

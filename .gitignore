@@ -1,0 +1,5 @@
+# JetBrains
+.idea
+
+# playwright-cli
+.playwright-cli
