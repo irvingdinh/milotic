@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
 
+import { AppHeader } from "@/components/app-layout/app-header.tsx";
 import { AppSidebar } from "@/components/app-layout/app-sidebar.tsx";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar.tsx";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar.tsx";
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   return (
@@ -13,11 +10,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
       <AppSidebar />
 
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-          </div>
-        </header>
+        <AppHeader  />
 
         {children}
       </SidebarInset>
