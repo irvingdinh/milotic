@@ -1,8 +1,7 @@
-import type { Timestamp } from "firebase/firestore";
-
-export interface UserProfile {
+export interface ApiUser {
+  id: string;
   email: string;
-  displayName: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
+  name: string;
+  created_at: string;
+  updated_at: string;
 }

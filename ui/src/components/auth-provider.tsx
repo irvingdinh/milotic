@@ -1,38 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   GoogleAuthProvider,
   isSignInWithEmailLink,
-  onAuthStateChanged,
   sendSignInLinkToEmail,
   signInWithEmailLink,
   signInWithPopup,
   signOut as firebaseSignOut,
-  type User,
 } from "firebase/auth";
-import {
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from "firebase/firestore";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 
-import { auth, db } from "@/lib/firebase";
-import type { UserProfile } from "@/lib/types";
+import { fetchAuth, postLogin, postLogout } from "@/lib/api";
+import { auth } from "@/lib/firebase";
+import type { ApiUser } from "@/lib/types";
 
 const STORAGE_KEY = "milotic-signin-email";
 const googleProvider = new GoogleAuthProvider();
 
 type AuthProviderState = {
-  user: User | null;
-  userProfile: UserProfile | null;
+  user: ApiUser | null;
   loading: boolean;
   initializing: boolean;
   pendingSignInLink: boolean;
@@ -47,7 +38,6 @@ type AuthProviderState = {
 
 const initialState: AuthProviderState = {
   user: null,
-  userProfile: null,
   loading: false,
   initializing: true,
   pendingSignInLink: false,
@@ -63,13 +53,27 @@ const initialState: AuthProviderState = {
 const AuthProviderContext = createContext<AuthProviderState>(initialState);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [initializing, setInitializing] = useState(true);
+  const queryClient = useQueryClient();
+
+  const authQuery = useQuery({
+    queryKey: ["auth"],
+    queryFn: fetchAuth,
+    refetchInterval: 10 * 60 * 1000,
+    refetchOnWindowFocus: true,
+  });
+
+  const loginMutation = useMutation({
+    mutationFn: postLogin,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth"] }),
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: postLogout,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth"] }),
+  });
+
   const [pendingSignInLink, setPendingSignInLink] = useState(false);
   const [loginDialogRequested, setLoginDialogRequested] = useState(false);
-  const didInitialize = useRef(false);
 
   const requestLoginDialog = useCallback(
     () => setLoginDialogRequested(true),
@@ -90,102 +94,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    setLoading(true);
     signInWithEmailLink(auth, email, window.location.href)
-      .then(() => {
+      .then(async (result) => {
+        const idToken = await result.user.getIdToken();
+        await loginMutation.mutateAsync(idToken);
         localStorage.removeItem(STORAGE_KEY);
         window.history.replaceState(null, "", window.location.pathname);
       })
       .catch(() => {
-        // Sign-in link may be expired or already used; user stays unauthenticated
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  // Auth state listener
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
-
-      if (firebaseUser) {
-        try {
-          const userRef = doc(db, "users", firebaseUser.uid);
-          const snapshot = await getDoc(userRef);
-
-          if (!snapshot.exists()) {
-            await setDoc(userRef, {
-              email: firebaseUser.email,
-              displayName: firebaseUser.email?.split("@")[0] ?? "User",
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-            const created = await getDoc(userRef);
-            setUserProfile(created.data() as UserProfile);
-          } else {
-            setUserProfile(snapshot.data() as UserProfile);
-            updateDoc(userRef, { updatedAt: serverTimestamp() });
-          }
-        } catch (e) {
-          console.error("Failed to sync user profile:", e);
-        }
-      } else {
-        setUserProfile(null);
-      }
-
-      if (!didInitialize.current) {
-        didInitialize.current = true;
-        setInitializing(false);
-      }
-    });
-
-    return unsubscribe;
+        // Sign-in link may be expired or already used
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const sendMagicLink = async (email: string) => {
-    setLoading(true);
-    try {
-      await sendSignInLinkToEmail(auth, email, {
-        url: window.location.origin,
-        handleCodeInApp: true,
-      });
-      localStorage.setItem(STORAGE_KEY, email);
-    } finally {
-      setLoading(false);
-    }
+    await sendSignInLinkToEmail(auth, email, {
+      url: window.location.origin,
+      handleCodeInApp: true,
+    });
+    localStorage.setItem(STORAGE_KEY, email);
   };
 
   const handleSignInWithGoogle = async () => {
-    setLoading(true);
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } finally {
-      setLoading(false);
-    }
+    const result = await signInWithPopup(auth, googleProvider);
+    const idToken = await result.user.getIdToken();
+    await loginMutation.mutateAsync(idToken);
   };
 
   const completePendingSignIn = async (email: string) => {
-    setLoading(true);
-    try {
-      await signInWithEmailLink(auth, email, window.location.href);
-      localStorage.removeItem(STORAGE_KEY);
-      window.history.replaceState(null, "", window.location.pathname);
-      setPendingSignInLink(false);
-    } finally {
-      setLoading(false);
-    }
+    const result = await signInWithEmailLink(auth, email, window.location.href);
+    const idToken = await result.user.getIdToken();
+    await loginMutation.mutateAsync(idToken);
+    localStorage.removeItem(STORAGE_KEY);
+    window.history.replaceState(null, "", window.location.pathname);
+    setPendingSignInLink(false);
   };
 
   const handleSignOut = async () => {
+    await logoutMutation.mutateAsync();
     await firebaseSignOut(auth);
   };
+
+  const loading = loginMutation.isPending || logoutMutation.isPending;
 
   return (
     <AuthProviderContext.Provider
       value={{
-        user,
-        userProfile,
+        user: authQuery.data?.data ?? null,
         loading,
-        initializing,
+        initializing: authQuery.isLoading,
         pendingSignInLink,
         loginDialogRequested,
         sendMagicLink,

@@ -14,10 +14,9 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar.tsx";
 
 export const AppSidebarFooterAuthenticated = () => {
-  const { user, userProfile, signOut } = useAuth();
+  const { user, signOut } = useAuth();
 
-  const displayName =
-    userProfile?.displayName ?? user?.email?.split("@")[0] ?? "User";
+  const displayName = user?.name ?? "User";
   const email = user?.email ?? "";
   const initials = displayName.slice(0, 2).toUpperCase();
 
