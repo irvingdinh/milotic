@@ -1,8 +1,10 @@
 import {
+  GoogleAuthProvider,
   isSignInWithEmailLink,
   onAuthStateChanged,
   sendSignInLinkToEmail,
   signInWithEmailLink,
+  signInWithPopup,
   signOut as firebaseSignOut,
   type User,
 } from "firebase/auth";
@@ -13,12 +15,20 @@ import {
   setDoc,
   updateDoc,
 } from "firebase/firestore";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { auth, db } from "@/lib/firebase";
 import type { UserProfile } from "@/lib/types";
 
 const STORAGE_KEY = "milotic-signin-email";
+const googleProvider = new GoogleAuthProvider();
 
 type AuthProviderState = {
   user: User | null;
@@ -26,9 +36,13 @@ type AuthProviderState = {
   loading: boolean;
   initializing: boolean;
   pendingSignInLink: boolean;
+  loginDialogRequested: boolean;
   sendMagicLink: (email: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   completePendingSignIn: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
+  requestLoginDialog: () => void;
+  clearLoginDialogRequest: () => void;
 };
 
 const initialState: AuthProviderState = {
@@ -37,9 +51,13 @@ const initialState: AuthProviderState = {
   loading: false,
   initializing: true,
   pendingSignInLink: false,
+  loginDialogRequested: false,
   sendMagicLink: async () => {},
+  signInWithGoogle: async () => {},
   completePendingSignIn: async () => {},
   signOut: async () => {},
+  requestLoginDialog: () => {},
+  clearLoginDialogRequest: () => {},
 };
 
 const AuthProviderContext = createContext<AuthProviderState>(initialState);
@@ -50,7 +68,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(true);
   const [pendingSignInLink, setPendingSignInLink] = useState(false);
+  const [loginDialogRequested, setLoginDialogRequested] = useState(false);
   const didInitialize = useRef(false);
+
+  const requestLoginDialog = useCallback(
+    () => setLoginDialogRequested(true),
+    [],
+  );
+  const clearLoginDialogRequest = useCallback(
+    () => setLoginDialogRequested(false),
+    [],
+  );
 
   // Magic link detection on mount
   useEffect(() => {
@@ -126,6 +154,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleSignInWithGoogle = async () => {
+    setLoading(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const completePendingSignIn = async (email: string) => {
     setLoading(true);
     try {
@@ -150,9 +187,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         initializing,
         pendingSignInLink,
+        loginDialogRequested,
         sendMagicLink,
+        signInWithGoogle: handleSignInWithGoogle,
         completePendingSignIn,
         signOut: handleSignOut,
+        requestLoginDialog,
+        clearLoginDialogRequest,
       }}
     >
       {children}
