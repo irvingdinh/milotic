@@ -81,7 +81,10 @@ export const UrlsPage = () => {
         {/* Creation Form */}
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Shorten a URL</h2>
-          <form onSubmit={handleSubmit} className="flex gap-2">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-2 md:flex-row"
+          >
             <Input
               type="url"
               placeholder="https://example.com/very/long/url"
@@ -89,7 +92,11 @@ export const UrlsPage = () => {
               onChange={(e) => setUrlInput(e.target.value)}
               required
             />
-            <Button type="submit" disabled={createMutation.isPending}>
+            <Button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="md:w-auto"
+            >
               {createMutation.isPending ? "Shortening..." : "Shorten"}
             </Button>
           </form>
@@ -109,11 +116,11 @@ export const UrlsPage = () => {
             <Separator />
 
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
                 <h2 className="text-lg font-semibold">Your URLs</h2>
                 <Input
                   placeholder="Search by slug..."
-                  className="max-w-xs"
+                  className="md:max-w-xs"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />

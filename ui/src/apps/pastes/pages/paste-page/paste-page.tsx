@@ -218,9 +218,9 @@ export const PastePage = () => {
 
         {/* Short URL */}
         {shortUrl && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <p className="text-muted-foreground text-xs">Short URL:</p>
-            <code className="bg-muted rounded px-2 py-1 font-mono text-xs">
+            <code className="bg-muted min-w-0 truncate rounded px-2 py-1 font-mono text-xs">
               {shortUrl}
             </code>
             <Button variant="ghost" size="sm" onClick={handleCopyUrl}>

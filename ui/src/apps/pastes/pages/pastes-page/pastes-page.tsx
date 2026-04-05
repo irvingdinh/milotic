@@ -149,55 +149,63 @@ export const PastesPage = () => {
               placeholder="Paste your content here..."
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="min-h-32 font-mono text-sm"
+              className="min-h-32 font-mono text-base md:text-sm"
               required
             />
 
-            <div className="flex flex-wrap items-end gap-4">
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-muted-foreground text-xs">
-                  Password (optional)
-                </Label>
-                <Input
-                  type="password"
-                  placeholder="Encrypt with password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-48"
-                />
+            <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end">
+              <div className="flex flex-row gap-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <Label className="text-muted-foreground text-xs">
+                    Password (optional)
+                  </Label>
+                  <Input
+                    type="password"
+                    placeholder="Encrypt with password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-muted-foreground text-xs">
+                    Expires
+                  </Label>
+                  <Select value={expiry} onValueChange={setExpiry}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EXPIRY_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-muted-foreground text-xs">Expires</Label>
-                <Select value={expiry} onValueChange={setExpiry}>
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EXPIRY_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <div className="flex items-center justify-between gap-4 md:gap-2">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="burn"
+                    checked={burnAfterReading}
+                    onCheckedChange={setBurnAfterReading}
+                    size="sm"
+                  />
+                  <Label
+                    htmlFor="burn"
+                    className="text-muted-foreground text-xs"
+                  >
+                    Burn after reading
+                  </Label>
+                </div>
 
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="burn"
-                  checked={burnAfterReading}
-                  onCheckedChange={setBurnAfterReading}
-                  size="sm"
-                />
-                <Label htmlFor="burn" className="text-muted-foreground text-xs">
-                  Burn after reading
-                </Label>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "Creating..." : "Create"}
+                </Button>
               </div>
-
-              <Button type="submit" disabled={createMutation.isPending}>
-                {createMutation.isPending ? "Creating..." : "Create"}
-              </Button>
             </div>
           </form>
 
@@ -214,11 +222,11 @@ export const PastesPage = () => {
             <Separator />
 
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
                 <h2 className="text-lg font-semibold">Your Pastes</h2>
                 <Input
                   placeholder="Search by title..."
-                  className="max-w-xs"
+                  className="md:max-w-xs"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
