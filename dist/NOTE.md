@@ -10,10 +10,11 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Dark mode toggle is now live. All features working across desktop and mobile.
+Quick actions in command palette are now live. All features working across desktop and mobile.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed (with AI TLDR generation)
+- **Quick Actions in Command Palette**: "New Paste", "Shorten URL", "Ask AI" as the first group in Cmd+K. Keyword-based search matching — typing "new", "create", "shorten" surfaces relevant actions. See `docs/COMMAND_PALETTE.md`.
 - **Dark Mode**: Light/Dark/System toggle in header + user dropdown. Persists to localStorage. See `docs/DARK_MODE.md`.
 - **Profile Page**: User info (avatar, name, email, member since, credits) + 3 tabbed history sections (Pastes, URLs, AI Commands) with item counts. See `docs/PROFILE.md`.
 - **Welcome Page**: All 3 sections complete — Command Palette (hero), Quick Access Grid (25 tiles), Curated Feed (latest 6 feed cards). See `docs/FEED.md`.
@@ -23,7 +24,7 @@ Dark mode toggle is now live. All features working across desktop and mobile.
 - **Anonymous AI Allowance**: 5 free uses per session for unauthenticated users, cookie-based tracking. See `docs/ANONYMOUS_AI_ALLOWANCE.md`.
 - **Feed AI TLDR**: "AI Generate" button next to TLDR label in Feed creation form. Scrapes page, summarizes via OpenRouter (1 credit). See `docs/FEED.md`.
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **26+ destinations** in command palette (26 built-in + user's custom commands, 25 in quick access grid), 4 groups: Apps, AI, My Commands, Tools
+- **29+ destinations** in command palette (29 built-in + user's custom commands, 25 in quick access grid), 5 groups: Quick Actions, Apps, AI, My Commands, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Google OAuth**: Already implemented in frontend (signInWithGoogle + "Continue with Google" button) and backend (accepts any Firebase ID token). Just needs the Google sign-in provider enabled in Firebase Console if not already.
@@ -31,7 +32,8 @@ Dark mode toggle is now live. All features working across desktop and mobile.
 
 **Completed from IDEA.md:**
 - All data transform tools (16/16)
-- Command Palette (done, now dynamic with user commands)
+- Command Palette (done, now with quick actions + dynamic user commands)
+- Quick actions in command palette (done) — "new paste", "shorten URL", "ask AI"
 - Welcome page — all 3 sections (done)
 - Feed app (done, with AI TLDR + welcome page section)
 - Credits system (done)
@@ -45,8 +47,8 @@ Dark mode toggle is now live. All features working across desktop and mobile.
 - Dark mode (done) — light/dark/system toggle
 
 **Next candidates (pick one):**
-- Quick actions in command palette — "new paste", "shorten URL" as direct actions
 - Zero credits state — clean message with reset time at zero balance
+- Paste/URL detail sharing — copy-to-clipboard and social sharing buttons on detail pages
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Authenticated: deducts credits via `CreditService.consume()`. Anonymous: deducts from session allowance via `AnonymousUsageService.consume()`. Streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
@@ -54,7 +56,7 @@ Dark mode toggle is now live. All features working across desktop and mobile.
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
 - **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper. `fetchAnonymousUsage()` also lives here. `useAnonymousUsage()` hook in `lib/use-anonymous-usage.ts` — fetches only when user is not authenticated.
 - **AI Commands**: `AiCommandEntity` in `core/entities/`, CRUD controllers in `apps/controllers/ai-commands/`, run controller streams using the command's stored `system_prompt`. Frontend: `pages/ai-commands-page/` (list + create) and `pages/ai-command-page/` (run + edit + delete).
-- **Dynamic Command Palette**: `CommandPalette` component uses `useAuth()` + `useQuery(["ai-commands"])` to fetch user's commands when authenticated. Merges into `allItems` via `useMemo`. `CommandItem` type supports both `icon` (Hugeicons) and `emoji` (string). Group order: Apps → AI → My Commands → Tools. Query uses `staleTime: 30_000` to avoid refetching on every palette open. `enabled: !!user` prevents unauthenticated requests.
+- **Dynamic Command Palette**: `CommandPalette` component uses `useAuth()` + `useQuery(["ai-commands"])` to fetch user's commands when authenticated. Merges into `allItems` via `useMemo`. `CommandItem` type supports `icon` (Hugeicons), `emoji` (string), and `keywords` (string[] for action-verb search). Group order: Quick Actions → Apps → AI → My Commands → Tools. Quick actions ("New Paste", "Shorten URL", "Ask AI") use distinct icons (`NoteAddIcon`, `LinkSquare02Icon`, `SparklesIcon`). Keys use `${group}:${label}` to handle items sharing the same path across groups. Query uses `staleTime: 30_000` to avoid refetching on every palette open. `enabled: !!user` prevents unauthenticated requests.
 - **Translation** is unique among AI tools: accepts `targetLanguage` in addition to `text`. The `streamTranslation` wrapper passes both fields.
 - **Synonym/Acronym** uses Markdown rendering (like Quick Ask) since its output is structured lists, unlike Grammar Check / Improve Writing which use plain text.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
@@ -70,6 +72,35 @@ Dark mode toggle is now live. All features working across desktop and mobile.
 - **Dark Mode**: CSS variables in `globals.css` (`:root` for light, `.dark` for dark). `ThemeProvider` in `components/theme-provider.tsx` wraps app in `main.tsx`. `useTheme()` hook returns `{theme, setTheme}`. `ThemeToggle` component (`components/theme-toggle.tsx`) — dropdown button with Light/Dark/System options, icon changes per state. Also available as submenu in authenticated user dropdown. Persistence via `localStorage` key `vite-ui-theme`. System mode listens to `prefers-color-scheme` media query. All components use semantic tokens — zero hardcoded colors.
 
 ## Sessions
+
+### Session 35: Quick Actions in Command Palette — action-oriented launcher (2026-04-05)
+
+**Task picked:** "Quick actions in command palette" from next candidates — add "new paste", "shorten URL", "ask AI" as direct action items in the Cmd+K palette. Chosen because it's explicitly called out in IDEA.md's Command Palette spec ("trigger quick actions ('new paste', 'shorten URL', 'quick ask AI')") and transforms the palette from pure navigation into a true Raycast-style launcher.
+
+**What was done:**
+- Added Quick Actions to command palette — frontend-only feature (no backend changes needed):
+  - **Quick Actions group**: New `"Quick Actions"` group added as the FIRST group in `GROUP_ORDER`. Three action-oriented items appear at the top of the palette before Apps/AI/Tools.
+  - **"New Paste"** (`NoteAddIcon`): "Create a new encrypted paste" — navigates to `/app/pastes`
+  - **"Shorten URL"** (`LinkSquare02Icon`): "Shorten any URL to irv.sh/r/..." — navigates to `/app/urls`
+  - **"Ask AI"** (`SparklesIcon`): "Ask anything, get an instant answer" — navigates to `/app/ai/ask`
+  - **Keyword search**: Added `keywords` field to `CommandItem` type. Each quick action has action-verb keywords (e.g., "new", "create", "add", "shorten"). Filter logic now checks `label`, `description`, AND `keywords`. Typing "new" surfaces all 3 quick actions. Typing "shorten" surfaces just "Shorten URL" + "URLs".
+  - **Unique keys**: Changed React key from `item.path` to `${item.group}:${item.label}` since quick actions share paths with existing Apps items.
+  - **Updated placeholder**: Input placeholder changed from "Search apps and tools..." to "Search or type an action..." to hint at the action capability.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshot (1280x720): welcome page command palette shows "Quick Actions" as first group with 3 items, followed by "Apps"
+- Search test "new": all 3 quick actions surfaced via keyword matching
+- Search test "shorten": "Shorten URL" (Quick Actions) + "URLs" (Apps) shown
+- Navigation test: clicking "Ask AI" navigates correctly to `/app/ai/ask`
+- Cmd+K overlay: quick actions appear at top on inner pages (tested from JSON Formatter)
+- Mobile screenshot (390x844): clean layout, all 3 quick actions readable
+- Dark mode: works correctly with semantic tokens
+
+**Files changed:**
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (quick actions group, keyword search, unique keys)
+- Docs: `docs/COMMAND_PALETTE.md` (updated), `dist/NOTE.md`
 
 ### Session 34: Dark Mode Toggle — theme switching support (2026-04-05)
 

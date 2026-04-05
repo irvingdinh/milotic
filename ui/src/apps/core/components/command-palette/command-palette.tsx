@@ -13,15 +13,18 @@ import {
   Key01Icon,
   LanguageSquareIcon,
   Link04Icon,
+  LinkSquare02Icon,
   MessageSearch01Icon,
   News01Icon,
   Note01Icon,
+  NoteAddIcon,
   PenTool01Icon,
   QrCodeIcon,
   QuillWrite01Icon,
   Search01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
+  SparklesIcon,
   TextAlignJustifyLeftIcon,
   TextCheckIcon,
   TimeScheduleIcon,
@@ -35,7 +38,7 @@ import { fetchAiCommands } from "@/apps/ai/lib/api";
 import { useAuth } from "@/apps/user/components/auth-provider";
 import { cn } from "@/lib/utils";
 
-type ItemGroup = "Apps" | "AI" | "My Commands" | "Tools";
+type ItemGroup = "Quick Actions" | "Apps" | "AI" | "My Commands" | "Tools";
 
 type CommandItem = {
   icon?: typeof Search01Icon;
@@ -44,9 +47,34 @@ type CommandItem = {
   description: string;
   path: string;
   group: ItemGroup;
+  keywords?: string[];
 };
 
 const ITEMS: CommandItem[] = [
+  {
+    icon: NoteAddIcon,
+    label: "New Paste",
+    description: "Create a new encrypted paste",
+    path: "/app/pastes",
+    group: "Quick Actions",
+    keywords: ["new", "create", "add", "paste", "share", "snippet"],
+  },
+  {
+    icon: LinkSquare02Icon,
+    label: "Shorten URL",
+    description: "Shorten any URL to irv.sh/r/...",
+    path: "/app/urls",
+    group: "Quick Actions",
+    keywords: ["new", "create", "add", "shorten", "link", "url"],
+  },
+  {
+    icon: SparklesIcon,
+    label: "Ask AI",
+    description: "Ask anything, get an instant answer",
+    path: "/app/ai/ask",
+    group: "Quick Actions",
+    keywords: ["new", "ask", "question", "chat", "ai", "quick"],
+  },
   {
     icon: Note01Icon,
     label: "Pastes",
@@ -224,7 +252,13 @@ const ITEMS: CommandItem[] = [
   },
 ];
 
-const GROUP_ORDER: ItemGroup[] = ["Apps", "AI", "My Commands", "Tools"];
+const GROUP_ORDER: ItemGroup[] = [
+  "Quick Actions",
+  "Apps",
+  "AI",
+  "My Commands",
+  "Tools",
+];
 
 function groupItems(items: CommandItem[]) {
   const groups: { label: string; items: CommandItem[] }[] = [];
@@ -276,7 +310,8 @@ export function CommandPalette({
     return allItems.filter(
       (item) =>
         item.label.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q),
+        item.description.toLowerCase().includes(q) ||
+        item.keywords?.some((kw) => kw.includes(q)),
     );
   }, [query, allItems]);
 
@@ -339,7 +374,7 @@ export function CommandPalette({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search apps and tools..."
+          placeholder="Search or type an action..."
           autoFocus={autoFocus}
           className="bg-input/50 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 h-11 w-full rounded-2xl border border-transparent pr-3 pl-10 text-base transition-[color,box-shadow,background-color] outline-none focus-visible:ring-3 md:text-sm"
         />
@@ -367,7 +402,7 @@ export function CommandPalette({
 
               return (
                 <button
-                  key={item.path}
+                  key={`${item.group}:${item.label}`}
                   data-selected={isSelected}
                   onClick={() => go(item)}
                   onMouseEnter={() => setSelectedIndex(idx)}
