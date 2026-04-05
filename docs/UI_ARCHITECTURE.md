@@ -60,6 +60,7 @@ Shared infrastructure used across all modules. Not a feature — just the common
 
 - **components/app-layout/** — Sidebar, header, breadcrumbs. The shell of every authenticated page.
 - **components/command-palette/** — The signature interaction pattern. Search across all apps and tools with keyboard navigation. Two mount points: inline on the welcome page (hero element) and as a `Cmd+K` / `Ctrl+K` dialog overlay on every page.
+- **components/app-layout/app-sidebar-footer-credits.tsx** — Credit balance display (lightning bolt icon + count). Visible only when authenticated.
 - **components/container.tsx** — Max-width content wrapper.
 - **components/page-metadata-provider.tsx** — Document title and breadcrumb state.
 - **lib/types.ts** — Shared types like `PaginationMeta`.

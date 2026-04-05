@@ -9,10 +9,14 @@ import {
 import type { Request, Response } from 'express';
 
 import { AuthService } from '../../services/auth.service';
+import { CreditService } from '../../services/credit.service';
 
 @Controller('/api/auth')
 export class IndexController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly creditService: CreditService,
+  ) {}
 
   @Get()
   @HttpCode(HttpStatus.OK)
@@ -38,11 +42,14 @@ export class IndexController {
     }
 
     const { user } = result;
+    const credit = await this.creditService.getBalance(user.id, user.email);
+
     return {
       data: {
         id: user.id,
         email: user.email,
         name: user.name,
+        credits: credit.balance,
         created_at: user.created_at,
         updated_at: user.updated_at,
       },

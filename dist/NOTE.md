@@ -6,43 +6,83 @@ Use this as your fully autonomously working note.
 
 Please help addressing these following tasks, when you're done, just remove them completely, do not leave it here. The note inside the sessions section is enough. (But keep this instruction, just remove the item)
 
-* Find a possible way to help you login into the application to actually test the implemenation with playwright-cli, this is blocked for a while and need to be addressed soon.
 * {Placeholder for the next item}
 
 ## Note for the next session
 
-All sixteen data transform/generator/converter utilities, Command Palette, and the Feed app are live. Every planned tool from IDEA.md is implemented. The Feed app is the first content-oriented feature — a curated link blog alongside Pastes and URLs.
+All sixteen data transform/generator/converter utilities, Command Palette, Feed app, and the Credits System are live. The credits system is the prerequisite for AI tools — the next major feature tier.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed (19 destinations total in command palette + quick access grid)
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **Command Palette** — Inline on welcome page + `Cmd+K` overlay + mobile search button. 19 items across Apps and Tools groups.
-- **Feed App** (`/app/feeds`) — Curated link blog:
-  - Backend: `FeedEntity` (UUIDv7, url, title, tldr, thumbnail_url, author_id), 5 controllers (list, show, store, destroy, OG metadata)
-  - Frontend: Card grid (1/2/3 cols responsive), inline creation form for whitelisted authors, search + pagination
-  - OG metadata auto-fetch: "Fetch OG" button extracts title, description, image from source page's Open Graph tags
-  - Whitelist-gated: only `irvingdinh@gmail.com` can post. Viewing is public.
-  - Pattern: `apps/feeds/` with `lib/api.ts`, `lib/types.ts`, `pages/feeds-page/`
-- **Mobile UX**: All pages verified on 390x844. iOS zoom prevention (text-base md:text-sm), mobile search button, responsive grids.
+- **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer. `CreditService` exported for future AI tool controllers.
+- **Playwright Login Automation**: SOLVED. Use Firebase Admin custom token + `signInWithCustomToken` in the browser. See `docs/PLAYWRIGHT_LOGIN.md` for the full recipe. Auth state can be saved/loaded with `playwright-cli state-save/state-load`.
 
 **Completed from IDEA.md:**
 - All data transform tools (16/16)
 - Command Palette (done)
 - Feed app V1 (done, without AI TLDR)
+- Credits system (done)
 
 **Next candidates (pick one):**
-- Playwright login automation (Human Steering item — unblocking testing)
-- Credits system / AI tools (requires backend work — see IDEA.md for spec)
-- Feed AI TLDR integration (requires credits system first)
+- AI tools — start with "Quick Ask AI" (requires OpenRouter integration on backend, see IDEA.md for spec)
+- Feed AI TLDR integration (requires AI backend, natural extension of AI tools)
+- User-defined AI commands (requires AI backend + credits system already in place)
 
 **Architecture notes:**
+- Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
+- Credits are included in `GET /api/auth` response (field: `credits`), so the frontend gets them automatically via the auth query (10-min refetch + window focus).
+- Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
+- Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
-- Adding a new app: create `apps/{name}/` with lib + pages, add entity + controllers in API, add route, sidebar, command palette, welcome page entries
-- Feed entity gotcha: `thumbnail_url` must use `@Column({ type: 'varchar', nullable: true })` — TypeORM + better-sqlite3 can't infer `string | null` union types, defaults to "Object" which is unsupported
-- OG controller must be registered BEFORE the `:id` show controller to avoid NestJS treating "og" as an ID parameter
 
 ## Sessions
+
+### Session 23: Credits System + Playwright Login Automation (2026-04-05)
+
+**Task picked:** "Credits System" from IDEA.md — the prerequisite for all AI tools. Also addressed the Human Steering blocker: Playwright login automation.
+
+**What was done:**
+- Built Credits System — full-stack feature:
+  - **Backend** (NestJS + TypeORM + SQLite):
+    - `CreditEntity`: id (UUID), user_id (unique FK), balance (integer, default 100), last_refill_at (datetime)
+    - `CreditService`: getOrCreate (lazy init), getBalance (with daily auto-refill), consume (deduct + check)
+    - `GET /api/credits` — standalone endpoint with `OptionalAuthGuard`
+    - Credits included in `GET /api/auth` response (field: `credits`)
+    - Admin users (`irvingdinh@gmail.com`) initialized with 10,000 credits
+    - Daily refill: if balance < 100 and it's a new UTC day, refill to 100
+  - **Frontend** (React):
+    - `AppSidebarFooterCredits` component: lightning bolt icon + credit count
+    - Displayed above user info in sidebar footer, only when authenticated
+    - `ApiUser` type extended with `credits` field
+- Solved Playwright Login Automation (Human Steering blocker):
+  - Problem: Firebase magic link returns 400 from headless browser, Google OAuth needs popup
+  - Solution: Firebase Admin SDK custom token → `signInWithCustomToken` in browser → post ID token to backend
+  - Documented full recipe in `docs/PLAYWRIGHT_LOGIN.md`
+  - Auth state saved to `.playwright-cli/auth-state.json` for reuse
+- Bug fix: `OptionalAuthGuard` was missing on credits controller — requests returned 401 even with valid cookies. Added `@UseGuards(OptionalAuthGuard)` to fix.
+- Removed Human Steering item (login automation) — resolved.
+
+**Verification:**
+- `GET /api/auth` returns `{ credits: 100 }` for authenticated user ✓
+- `GET /api/credits` returns `{ balance: 100, last_refill_at: ... }` ✓
+- Sidebar shows "100 credits" with lightning bolt icon ✓
+- Desktop screenshot verified (1280x720) ✓
+- Mobile screenshot verified (390x844) ✓
+
+**Files changed:**
+- Created: `api/src/core/entities/credit.entity.ts`
+- Created: `api/src/users/services/credit.service.ts`
+- Created: `api/src/users/controllers/credits/index.controller.ts`, `index.ts`
+- Created: `ui/src/apps/core/components/app-layout/app-sidebar-footer-credits.tsx`
+- Modified: `api/src/core/entities/index.ts` (added CreditEntity)
+- Modified: `api/src/users/users.module.ts` (added CreditEntity, CreditService, exports)
+- Modified: `api/src/users/controllers/index.ts` (added creditsControllers)
+- Modified: `api/src/users/controllers/auth/index.controller.ts` (include credits in response)
+- Modified: `ui/src/apps/user/lib/types.ts` (added credits field)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar-footer.tsx` (added credits display)
+- Docs: `docs/CREDITS.md` (new), `docs/PLAYWRIGHT_LOGIN.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 22: Feed App — curated link blog with OG metadata (2026-04-05)
 
