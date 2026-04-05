@@ -63,6 +63,8 @@ const TranslationPage = lazy(() => import("./apps/ai/pages/translation-page"));
 const SynonymAcronymPage = lazy(
   () => import("./apps/ai/pages/synonym-acronym-page"),
 );
+const AiCommandsPage = lazy(() => import("./apps/ai/pages/ai-commands-page"));
+const AiCommandPage = lazy(() => import("./apps/ai/pages/ai-command-page"));
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -121,6 +123,8 @@ export const Router = () => {
               path="/app/ai/synonym-acronym"
               element={<SynonymAcronymPage />}
             />
+            <Route path="/app/ai/commands" element={<AiCommandsPage />} />
+            <Route path="/app/ai/commands/:id" element={<AiCommandPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

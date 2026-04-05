@@ -110,14 +110,17 @@ Curated link blog with TLDRs.
 
 AI-powered tools that require authentication and credits.
 
-- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym` — streaming fetch clients for SSE responses.
+- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym` — streaming fetch clients for SSE responses. Also includes AI Commands CRUD functions (`fetchAiCommands`, `fetchAiCommand`, `createAiCommand`, `updateAiCommand`, `deleteAiCommand`) and `streamAiCommand()`.
+- **lib/types.ts** — `ApiAiCommand` interface for user-defined commands.
 - **pages/quick-ask-page/** — "Quick Ask AI" at `/app/ai/ask`. Textarea input, streaming Markdown response via OpenRouter, 1 credit per question. Supports Cmd+Enter to send, Stop to abort, Copy, Clear.
 - **pages/improve-writing-page/** — "AI Improve Writing" at `/app/ai/improve-writing`. Paste text, get a polished version via streaming. Same interaction pattern as Quick Ask but with a specialized system prompt and plain text output (whitespace-preserved, no Markdown).
 - **pages/grammar-check-page/** — "AI Grammar Check" at `/app/ai/grammar-check`. Paste text, get grammar/spelling/punctuation errors fixed without restyling. Plain text output.
 - **pages/translation-page/** — "AI Translation" at `/app/ai/translate`. Select target language from 20 options, paste text, get a natural translation. The only AI tool with an additional input control (language selector).
 - **pages/synonym-acronym-page/** — "AI Synonym / Acronym" at `/app/ai/synonym-acronym`. Enter a word, phrase, or acronym — get synonyms, antonyms, related words, or acronym expansions. Markdown-rendered output (structured lists). Completes the 5/5 built-in AI presets.
+- **pages/ai-commands-page/** — "My AI Commands" at `/app/ai/commands`. List page for user-defined commands. Shows command cards with emoji, name, date, truncated prompt. Inline creation form with icon, name, and system prompt fields. Cards link to command run pages. Empty state for new users, sign-in prompt for unauthenticated.
+- **pages/ai-command-page/** — Command run page at `/app/ai/commands/:id`. Loads a specific user-defined command and provides the same streaming UI as built-in presets. Features: edit (inline form for name/icon/prompt), delete, text input, "Run - 1 credit" button, Markdown streaming response, Stop/Copy/Clear.
 
-AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools. Each tool follows the same backend pattern: controller with `@Res()` for SSE streaming, deducts credits via `CreditService.consume()`, and streams OpenRouter chunks.
+AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools. Each tool follows the same backend pattern: controller with `@Res()` for SSE streaming, deducts credits via `CreditService.consume()`, and streams OpenRouter chunks. User-defined commands extend this pattern by storing the system prompt in the database instead of hardcoding it.
 
 ### `apps/tools`
 

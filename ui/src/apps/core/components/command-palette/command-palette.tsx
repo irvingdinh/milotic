@@ -2,6 +2,7 @@ import {
   BookOpen02Icon,
   Clock01Icon,
   ColorsIcon,
+  CommandIcon,
   DiceIcon,
   EditIcon,
   EnergyIcon,
@@ -94,6 +95,13 @@ const ITEMS: CommandItem[] = [
     label: "Synonym / Acronym",
     description: "Find synonyms or expand acronyms with AI",
     path: "/app/ai/synonym-acronym",
+    group: "AI",
+  },
+  {
+    icon: CommandIcon,
+    label: "My AI Commands",
+    description: "Create and run your own custom AI commands",
+    path: "/app/ai/commands",
     group: "AI",
   },
   {

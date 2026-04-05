@@ -1,3 +1,5 @@
+import type { ApiAiCommand } from "@/apps/ai/lib/types";
+
 async function streamSSE(
   url: string,
   body: Record<string, string>,
@@ -118,6 +120,70 @@ export function streamSynonymAcronym(
 ): Promise<void> {
   return streamSSE(
     "/api/apps/ai/synonym-acronym",
+    { text },
+    onChunk,
+    onError,
+    signal,
+  );
+}
+
+// --- AI Commands CRUD ---
+
+export async function fetchAiCommands(): Promise<{ data: ApiAiCommand[] }> {
+  const res = await fetch("/api/apps/ai/commands");
+  if (!res.ok) throw new Error("Failed to fetch AI commands");
+  return res.json();
+}
+
+export async function fetchAiCommand(
+  id: string,
+): Promise<{ data: ApiAiCommand }> {
+  const res = await fetch(`/api/apps/ai/commands/${id}`);
+  if (!res.ok) throw new Error("Failed to fetch AI command");
+  return res.json();
+}
+
+export async function createAiCommand(data: {
+  name: string;
+  icon?: string;
+  system_prompt: string;
+}): Promise<{ data: ApiAiCommand }> {
+  const res = await fetch("/api/apps/ai/commands", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Failed to create AI command");
+  return res.json();
+}
+
+export async function updateAiCommand(
+  id: string,
+  data: { name?: string; icon?: string; system_prompt?: string },
+): Promise<{ data: ApiAiCommand }> {
+  const res = await fetch(`/api/apps/ai/commands/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Failed to update AI command");
+  return res.json();
+}
+
+export async function deleteAiCommand(id: string): Promise<void> {
+  const res = await fetch(`/api/apps/ai/commands/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error("Failed to delete AI command");
+}
+
+export function streamAiCommand(
+  id: string,
+  text: string,
+  onChunk: (content: string) => void,
+  onError: (error: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSSE(
+    `/api/apps/ai/commands/${id}/run`,
     { text },
     onChunk,
     onError,

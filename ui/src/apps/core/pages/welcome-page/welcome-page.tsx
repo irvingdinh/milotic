@@ -2,6 +2,7 @@ import {
   BookOpen02Icon,
   Clock01Icon,
   ColorsIcon,
+  CommandIcon,
   DiceIcon,
   EditIcon,
   EnergyIcon,
@@ -71,6 +72,11 @@ const QUICK_ACCESS = [
     icon: BookOpen02Icon,
     label: "Synonym",
     path: "/app/ai/synonym-acronym",
+  },
+  {
+    icon: CommandIcon,
+    label: "Commands",
+    path: "/app/ai/commands",
   },
   {
     icon: SourceCodeIcon,

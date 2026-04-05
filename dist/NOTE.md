@@ -10,13 +10,14 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-All 5/5 built-in AI presets are now complete. The next big feature is user-defined AI commands — the standout feature from IDEA.md.
+User-defined AI commands are now live — the standout feature from IDEA.md. The AI section is feature-complete with 5 built-in presets + custom user commands.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed
 - **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each)
+- **User-defined AI Commands**: CRUD + streaming execution. Users create custom commands with their own system prompts. See `docs/AI_COMMANDS.md`.
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **25 destinations** in command palette (24 in quick access grid), 3 groups: Apps, AI, Tools
+- **26 destinations** in command palette (25 in quick access grid), 3 groups: Apps, AI, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
@@ -27,26 +28,70 @@ All 5/5 built-in AI presets are now complete. The next big feature is user-defin
 - Feed app V1 (done, without AI TLDR)
 - Credits system (done)
 - All 5 built-in AI presets (5/5): Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym
+- User-defined AI commands (done) — the standout feature
 
 **Next candidates (pick one):**
-- User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md. Requires: new entity, CRUD controllers, frontend form for creating/editing commands, list page, and a generic "run command" page that loads the system prompt dynamically.
 - Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
 - Anonymous AI allowance — per-session 3-5 free uses without login (IDEA.md spec)
+- Dynamic command palette — fetch user's AI commands and show them in the command palette alongside built-in tools (currently only "My Commands" link is shown)
+- Google OAuth — add as second auth method alongside magic link
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Deducts credits upfront via `CreditService.consume()`, then streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
-- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym`) that calls `streamSSE()` with the endpoint URL and body.
+- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym`) that calls `streamSSE()` with the endpoint URL and body. AI commands CRUD and `streamAiCommand()` also live here.
+- **AI Commands**: `AiCommandEntity` in `core/entities/`, CRUD controllers in `apps/controllers/ai-commands/`, run controller streams using the command's stored `system_prompt`. Frontend: `pages/ai-commands-page/` (list + create) and `pages/ai-command-page/` (run + edit + delete).
 - **Translation** is unique among AI tools: accepts `targetLanguage` in addition to `text`. The `streamTranslation` wrapper passes both fields.
 - **Synonym/Acronym** uses Markdown rendering (like Quick Ask) since its output is structured lists, unlike Grammar Check / Improve Writing which use plain text.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
 - Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
 - Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
-- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports), `pages/quick-ask-page/`, `pages/improve-writing-page/`, `pages/grammar-check-page/`, `pages/translation-page/`, `pages/synonym-acronym-page/`
+- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports + commands CRUD), `lib/types.ts` (ApiAiCommand), `pages/quick-ask-page/`, `pages/improve-writing-page/`, `pages/grammar-check-page/`, `pages/translation-page/`, `pages/synonym-acronym-page/`, `pages/ai-commands-page/`, `pages/ai-command-page/`
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 28: User-defined AI Commands — the standout feature (2026-04-05)
+
+**Task picked:** "User-defined AI commands" from IDEA.md — the standout feature. Users create their own AI tools with custom system prompts, modeled after Raycast AI Commands. The natural next step after completing all 5 built-in AI presets and the credits system.
+
+**What was done:**
+- Built User-defined AI Commands — full-stack feature:
+  - **Backend** (NestJS + TypeORM + SQLite):
+    - `AiCommandEntity`: id (UUIDv7), name (varchar), icon (varchar nullable — emoji), system_prompt (text), user_id (FK), timestamps
+    - 6 controllers under `/api/apps/ai/commands`: list (GET, user's commands), show (GET /:id, owner only), store (POST), update (PATCH /:id), destroy (DELETE /:id), run (POST /:id/run — SSE streaming, 1 credit)
+    - Run controller loads command's `system_prompt`, streams via `OpenRouterService` — same pattern as built-in presets but with dynamic system prompt
+  - **Frontend** (React + TanStack Query):
+    - `AiCommandsPage` at `/app/ai/commands`: list page with "New Command" button, inline creation form (icon + name + system prompt), card grid of user's commands, empty state, sign-in prompt for unauthenticated
+    - `AiCommandPage` at `/app/ai/commands/:id`: command run page with emoji + name header, edit button (inline form), delete button, text input, "Run - 1 credit" button, streaming Markdown response, Stop/Copy/Clear, Cmd+Enter shortcut
+  - Added CRUD functions + `streamAiCommand()` to `ui/src/apps/ai/lib/api.ts`
+  - Added `ApiAiCommand` type to `ui/src/apps/ai/lib/types.ts`
+  - Registered in sidebar ("My Commands" with CommandIcon), command palette (26 items), welcome page quick access (25 tiles), and router
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshots (1280x720): welcome page shows sidebar with "My Commands" in AI group, commands list page shows empty state then created "Code Reviewer" command card, run page shows emoji + name + input + button
+- Mobile screenshots (390x844): clean layout on both pages
+- Welcome page grid: 25 items confirmed
+- End-to-end flow tested: created "Code Reviewer" command with system prompt, navigated to run page, verified UI elements
+
+**Files changed:**
+- Created: `api/src/core/entities/ai-command.entity.ts`
+- Created: `api/src/apps/controllers/ai-commands/` (index, show, store, update, destroy, run controllers + barrel)
+- Created: `ui/src/apps/ai/lib/types.ts`
+- Created: `ui/src/apps/ai/pages/ai-commands-page/ai-commands-page.tsx`, `index.ts`
+- Created: `ui/src/apps/ai/pages/ai-command-page/ai-command-page.tsx`, `index.ts`
+- Modified: `api/src/core/entities/index.ts` (added AiCommandEntity)
+- Modified: `api/src/apps/apps.module.ts` (added AiCommandEntity to TypeOrmModule)
+- Modified: `api/src/apps/controllers/index.ts` (added aiCommandsControllers)
+- Modified: `ui/src/apps/ai/lib/api.ts` (added commands CRUD + streamAiCommand)
+- Modified: `ui/src/router.tsx` (2 new routes)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (added My Commands)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (added My AI Commands)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (added Commands tile)
+- Docs: `docs/AI_COMMANDS.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 27: AI Synonym / Acronym — fifth and final built-in AI preset (2026-04-05)
 
