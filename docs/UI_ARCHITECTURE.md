@@ -62,6 +62,7 @@ Shared infrastructure used across all modules. Not a feature — just the common
 - **components/app-layout/** — Sidebar, header, breadcrumbs. The shell of every authenticated page.
 - **components/command-palette/** — The signature interaction pattern. Search across all apps and tools with keyboard navigation. Two mount points: inline on the welcome page (hero element) and as a `Cmd+K` / `Ctrl+K` dialog overlay on every page.
 - **components/app-layout/app-sidebar-footer-credits.tsx** — Credit balance display (lightning bolt icon + count). Visible only when authenticated.
+- **components/app-layout/app-sidebar-footer-free-tries.tsx** — Anonymous AI allowance display (sparkles icon + "X/5 free AI tries"). Visible only when unauthenticated.
 - **components/container.tsx** — Max-width content wrapper.
 - **components/page-metadata-provider.tsx** — Document title and breadcrumb state.
 - **lib/types.ts** — Shared types like `PaginationMeta`.
@@ -108,10 +109,11 @@ Curated link blog with TLDRs.
 
 ### `apps/ai`
 
-AI-powered tools that require authentication and credits.
+AI-powered tools. Built-in presets available to both authenticated users (1 credit per use) and anonymous users (5 free tries per session). User-defined commands require authentication.
 
-- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym` — streaming fetch clients for SSE responses. Also includes AI Commands CRUD functions (`fetchAiCommands`, `fetchAiCommand`, `createAiCommand`, `updateAiCommand`, `deleteAiCommand`) and `streamAiCommand()`.
+- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym` — streaming fetch clients for SSE responses. Also includes AI Commands CRUD functions (`fetchAiCommands`, `fetchAiCommand`, `createAiCommand`, `updateAiCommand`, `deleteAiCommand`), `streamAiCommand()`, and `fetchAnonymousUsage()`.
 - **lib/types.ts** — `ApiAiCommand` interface for user-defined commands.
+- **lib/use-anonymous-usage.ts** — `useAnonymousUsage()` hook. Fetches anonymous session usage via `GET /api/anonymous-usage` only when user is not authenticated. Returns `{ remaining, total, isLoading }`.
 - **pages/quick-ask-page/** — "Quick Ask AI" at `/app/ai/ask`. Textarea input, streaming Markdown response via OpenRouter, 1 credit per question. Supports Cmd+Enter to send, Stop to abort, Copy, Clear.
 - **pages/improve-writing-page/** — "AI Improve Writing" at `/app/ai/improve-writing`. Paste text, get a polished version via streaming. Same interaction pattern as Quick Ask but with a specialized system prompt and plain text output (whitespace-preserved, no Markdown).
 - **pages/grammar-check-page/** — "AI Grammar Check" at `/app/ai/grammar-check`. Paste text, get grammar/spelling/punctuation errors fixed without restyling. Plain text output.
@@ -120,7 +122,7 @@ AI-powered tools that require authentication and credits.
 - **pages/ai-commands-page/** — "My AI Commands" at `/app/ai/commands`. List page for user-defined commands. Shows command cards with emoji, name, date, truncated prompt. Inline creation form with icon, name, and system prompt fields. Cards link to command run pages. Empty state for new users, sign-in prompt for unauthenticated.
 - **pages/ai-command-page/** — Command run page at `/app/ai/commands/:id`. Loads a specific user-defined command and provides the same streaming UI as built-in presets. Features: edit (inline form for name/icon/prompt), delete, text input, "Run - 1 credit" button, Markdown streaming response, Stop/Copy/Clear.
 
-AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools. Each tool follows the same backend pattern: controller with `@Res()` for SSE streaming, deducts credits via `CreditService.consume()`, and streams OpenRouter chunks. User-defined commands extend this pattern by storing the system prompt in the database instead of hardcoding it.
+AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools. Each tool follows the same backend pattern: controller with `@Res()` for SSE streaming, deducts credits via `CreditService.consume()` for authenticated users or session allowance via `AnonymousUsageService.consume()` for anonymous users, and streams OpenRouter chunks. User-defined commands extend this pattern by storing the system prompt in the database instead of hardcoding it.
 
 ### `apps/tools`
 

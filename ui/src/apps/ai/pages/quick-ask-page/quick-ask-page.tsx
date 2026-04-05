@@ -12,6 +12,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { streamAskAI } from "@/apps/ai/lib/api";
+import { useAnonymousUsage } from "@/apps/ai/lib/use-anonymous-usage";
 import { Container } from "@/apps/core/components/container";
 import {
   usePageBreadcrumb,
@@ -31,6 +32,7 @@ export const QuickAskPage = () => {
   usePageBreadcrumb(breadcrumbs);
 
   const { user, requestLoginDialog } = useAuth();
+  const { remaining } = useAnonymousUsage();
   const queryClient = useQueryClient();
 
   const [question, setQuestion] = useState("");
@@ -41,7 +43,7 @@ export const QuickAskPage = () => {
   const abortRef = useRef<AbortController | null>(null);
 
   const handleAsk = useCallback(async () => {
-    if (!user) {
+    if (!user && remaining <= 0) {
       requestLoginDialog();
       return;
     }
@@ -61,7 +63,9 @@ export const QuickAskPage = () => {
         (err) => setError(err),
         controller.signal,
       );
-      queryClient.invalidateQueries({ queryKey: ["auth"] });
+      queryClient.invalidateQueries({
+        queryKey: [user ? "auth" : "anonymous-usage"],
+      });
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
         setError((err as Error).message);
@@ -70,7 +74,7 @@ export const QuickAskPage = () => {
       setStreaming(false);
       abortRef.current = null;
     }
-  }, [question, streaming, user, requestLoginDialog, queryClient]);
+  }, [question, streaming, user, remaining, requestLoginDialog, queryClient]);
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
@@ -118,7 +122,11 @@ export const QuickAskPage = () => {
             {!streaming ? (
               <Button onClick={handleAsk} disabled={!question.trim()} size="sm">
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
-                {user ? "Ask \u00b7 1 credit" : "Sign in to ask"}
+                {user
+                  ? "Ask \u00b7 1 credit"
+                  : remaining > 0
+                    ? "Ask \u00b7 free"
+                    : "Sign in to ask"}
               </Button>
             ) : (
               <Button onClick={handleStop} variant="outline" size="sm">

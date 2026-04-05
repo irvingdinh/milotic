@@ -1,12 +1,13 @@
-import { Body, Controller, Post, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 
 import {
   type AuthUser,
   CurrentUser,
 } from '../../../core/decorators/current-user.decorator';
 import { OptionalAuthGuard } from '../../../core/guards/optional-auth.guard';
+import { AnonymousUsageService } from '../../../core/services/anonymous-usage.service';
 import { OpenRouterService } from '../../../core/services/external/openrouter.service';
 import { CreditService } from '../../../users/services/credit.service';
 
@@ -25,29 +26,37 @@ export class AskController {
   constructor(
     private readonly openRouterService: OpenRouterService,
     private readonly creditService: CreditService,
+    private readonly anonymousUsageService: AnonymousUsageService,
   ) {}
 
   @Post('/ask')
   async invoke(
     @Body() dto: AskDto,
     @CurrentUser() user: AuthUser | null,
+    @Req() req: Request,
     @Res() res: Response,
   ) {
-    if (!user) {
-      res.status(401).json({ error: 'Authentication required' });
-      return;
-    }
-
-    const consumed = await this.creditService.consume(
-      user.id,
-      user.email,
-      CREDIT_COST,
-    );
-    if (!consumed.success) {
-      res
-        .status(402)
-        .json({ error: 'Insufficient credits', balance: consumed.balance });
-      return;
+    if (user) {
+      const consumed = await this.creditService.consume(
+        user.id,
+        user.email,
+        CREDIT_COST,
+      );
+      if (!consumed.success) {
+        res
+          .status(402)
+          .json({ error: 'Insufficient credits', balance: consumed.balance });
+        return;
+      }
+    } else {
+      const sessionId = this.anonymousUsageService.resolveSessionId(req, res);
+      const consumed = this.anonymousUsageService.consume(sessionId);
+      if (!consumed.success) {
+        res.status(402).json({
+          error: 'Free tries exhausted. Sign in for 100 daily credits.',
+        });
+        return;
+      }
     }
 
     res.setHeader('Content-Type', 'text/event-stream');

@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
 import { streamImproveWriting } from "@/apps/ai/lib/api";
+import { useAnonymousUsage } from "@/apps/ai/lib/use-anonymous-usage";
 import { Container } from "@/apps/core/components/container";
 import {
   usePageBreadcrumb,
@@ -29,6 +30,7 @@ export const ImproveWritingPage = () => {
   usePageBreadcrumb(breadcrumbs);
 
   const { user, requestLoginDialog } = useAuth();
+  const { remaining } = useAnonymousUsage();
   const queryClient = useQueryClient();
 
   const [input, setInput] = useState("");
@@ -39,7 +41,7 @@ export const ImproveWritingPage = () => {
   const abortRef = useRef<AbortController | null>(null);
 
   const handleImprove = useCallback(async () => {
-    if (!user) {
+    if (!user && remaining <= 0) {
       requestLoginDialog();
       return;
     }
@@ -59,7 +61,9 @@ export const ImproveWritingPage = () => {
         (err) => setError(err),
         controller.signal,
       );
-      queryClient.invalidateQueries({ queryKey: ["auth"] });
+      queryClient.invalidateQueries({
+        queryKey: [user ? "auth" : "anonymous-usage"],
+      });
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
         setError((err as Error).message);
@@ -68,7 +72,7 @@ export const ImproveWritingPage = () => {
       setStreaming(false);
       abortRef.current = null;
     }
-  }, [input, streaming, user, requestLoginDialog, queryClient]);
+  }, [input, streaming, user, remaining, requestLoginDialog, queryClient]);
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
@@ -120,7 +124,11 @@ export const ImproveWritingPage = () => {
                 size="sm"
               >
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
-                {user ? "Improve \u00b7 1 credit" : "Sign in to use"}
+                {user
+                  ? "Improve \u00b7 1 credit"
+                  : remaining > 0
+                    ? "Improve \u00b7 free"
+                    : "Sign in to use"}
               </Button>
             ) : (
               <Button onClick={handleStop} variant="outline" size="sm">

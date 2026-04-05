@@ -127,6 +127,16 @@ export function streamSynonymAcronym(
   );
 }
 
+// --- Anonymous Usage ---
+
+export async function fetchAnonymousUsage(): Promise<{
+  data: { remaining: number; total: number };
+}> {
+  const res = await fetch("/api/anonymous-usage");
+  if (!res.ok) throw new Error("Failed to fetch anonymous usage");
+  return res.json();
+}
+
 // --- AI Commands CRUD ---
 
 export async function fetchAiCommands(): Promise<{ data: ApiAiCommand[] }> {

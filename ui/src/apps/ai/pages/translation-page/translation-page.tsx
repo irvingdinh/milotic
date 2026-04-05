@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
 import { streamTranslation } from "@/apps/ai/lib/api";
+import { useAnonymousUsage } from "@/apps/ai/lib/use-anonymous-usage";
 import { Container } from "@/apps/core/components/container";
 import {
   usePageBreadcrumb,
@@ -59,6 +60,7 @@ export const TranslationPage = () => {
   usePageBreadcrumb(breadcrumbs);
 
   const { user, requestLoginDialog } = useAuth();
+  const { remaining } = useAnonymousUsage();
   const queryClient = useQueryClient();
 
   const [input, setInput] = useState("");
@@ -70,7 +72,7 @@ export const TranslationPage = () => {
   const abortRef = useRef<AbortController | null>(null);
 
   const handleTranslate = useCallback(async () => {
-    if (!user) {
+    if (!user && remaining <= 0) {
       requestLoginDialog();
       return;
     }
@@ -91,7 +93,9 @@ export const TranslationPage = () => {
         (err) => setError(err),
         controller.signal,
       );
-      queryClient.invalidateQueries({ queryKey: ["auth"] });
+      queryClient.invalidateQueries({
+        queryKey: [user ? "auth" : "anonymous-usage"],
+      });
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
         setError((err as Error).message);
@@ -100,7 +104,15 @@ export const TranslationPage = () => {
       setStreaming(false);
       abortRef.current = null;
     }
-  }, [input, targetLanguage, streaming, user, requestLoginDialog, queryClient]);
+  }, [
+    input,
+    targetLanguage,
+    streaming,
+    user,
+    remaining,
+    requestLoginDialog,
+    queryClient,
+  ]);
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
@@ -173,7 +185,11 @@ export const TranslationPage = () => {
                 size="sm"
               >
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
-                {user ? "Translate \u00b7 1 credit" : "Sign in to use"}
+                {user
+                  ? "Translate \u00b7 1 credit"
+                  : remaining > 0
+                    ? "Translate \u00b7 free"
+                    : "Sign in to use"}
               </Button>
             ) : (
               <Button onClick={handleStop} variant="outline" size="sm">

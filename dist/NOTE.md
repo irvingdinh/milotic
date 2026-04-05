@@ -10,12 +10,13 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-User-defined AI commands are now live — the standout feature from IDEA.md. The AI section is feature-complete with 5 built-in presets + custom user commands.
+Anonymous AI allowance is now live — first-time visitors can try AI tools without creating an account (5 free uses per session).
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed
-- **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each)
+- **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each for authenticated, 5 free tries for anonymous)
 - **User-defined AI Commands**: CRUD + streaming execution. Users create custom commands with their own system prompts. See `docs/AI_COMMANDS.md`.
+- **Anonymous AI Allowance**: 5 free uses per session for unauthenticated users, cookie-based tracking. See `docs/ANONYMOUS_AI_ALLOWANCE.md`.
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
 - **26 destinations** in command palette (25 in quick access grid), 3 groups: Apps, AI, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
@@ -29,17 +30,18 @@ User-defined AI commands are now live — the standout feature from IDEA.md. The
 - Credits system (done)
 - All 5 built-in AI presets (5/5): Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym
 - User-defined AI commands (done) — the standout feature
+- Anonymous AI allowance (done) — 5 free uses per session
 
 **Next candidates (pick one):**
 - Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
-- Anonymous AI allowance — per-session 3-5 free uses without login (IDEA.md spec)
 - Dynamic command palette — fetch user's AI commands and show them in the command palette alongside built-in tools (currently only "My Commands" link is shown)
 - Google OAuth — add as second auth method alongside magic link
 
 **Architecture notes:**
-- **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Deducts credits upfront via `CreditService.consume()`, then streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
+- **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Authenticated: deducts credits via `CreditService.consume()`. Anonymous: deducts from session allowance via `AnonymousUsageService.consume()`. Streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
+- **AnonymousUsageService**: In-memory `Map<sessionId, {count, createdAt}>` with hourly cleanup. Session cookie `milotic_anon` (httpOnly, 24h TTL). Located in `core/services/` so it's available via `CoreModule`. `GET /api/anonymous-usage` endpoint returns remaining/total.
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
-- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym`) that calls `streamSSE()` with the endpoint URL and body. AI commands CRUD and `streamAiCommand()` also live here.
+- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper. `fetchAnonymousUsage()` also lives here. `useAnonymousUsage()` hook in `lib/use-anonymous-usage.ts` — fetches only when user is not authenticated.
 - **AI Commands**: `AiCommandEntity` in `core/entities/`, CRUD controllers in `apps/controllers/ai-commands/`, run controller streams using the command's stored `system_prompt`. Frontend: `pages/ai-commands-page/` (list + create) and `pages/ai-command-page/` (run + edit + delete).
 - **Translation** is unique among AI tools: accepts `targetLanguage` in addition to `text`. The `streamTranslation` wrapper passes both fields.
 - **Synonym/Acronym** uses Markdown rendering (like Quick Ask) since its output is structured lists, unlike Grammar Check / Improve Writing which use plain text.
@@ -47,10 +49,54 @@ User-defined AI commands are now live — the standout feature from IDEA.md. The
 - Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
 - Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
-- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports + commands CRUD), `lib/types.ts` (ApiAiCommand), `pages/quick-ask-page/`, `pages/improve-writing-page/`, `pages/grammar-check-page/`, `pages/translation-page/`, `pages/synonym-acronym-page/`, `pages/ai-commands-page/`, `pages/ai-command-page/`
+- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports + commands CRUD + anonymous usage), `lib/types.ts` (ApiAiCommand), `lib/use-anonymous-usage.ts` (hook), pages for each tool
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 29: Anonymous AI Allowance — free tries for first-time visitors (2026-04-05)
+
+**Task picked:** "Anonymous AI allowance" from IDEA.md — per-session 5 free uses without login. Chosen because it directly improves the first-time visitor experience: AI tools are the standout feature, but without this, unauthenticated users can't try them at all. This removes the sign-in barrier for discovery.
+
+**What was done:**
+- Built Anonymous AI Allowance — full-stack feature:
+  - **Backend** (NestJS):
+    - `AnonymousUsageService`: in-memory session tracking with cookie-based session IDs. 5 free uses per session (24h TTL). Hourly cleanup of expired sessions. Located in `core/services/` — available to all modules via `CoreModule`.
+    - `GET /api/anonymous-usage`: returns `{ remaining, total }` for the current session. Sets session cookie if not present.
+    - Updated all 5 AI controllers (Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym): authenticated users use credits (unchanged), anonymous users consume from session allowance. Returns 402 with "Free tries exhausted. Sign in for 100 daily credits." when depleted.
+    - User-defined AI commands still require authentication (they're per-user).
+  - **Frontend** (React + TanStack Query):
+    - `fetchAnonymousUsage()` API client in `apps/ai/lib/api.ts`
+    - `useAnonymousUsage()` hook in `apps/ai/lib/use-anonymous-usage.ts` — only fetches when user is not authenticated
+    - All 5 AI pages updated: button shows "Action · free" for anonymous with remaining, "Sign in to use" when exhausted. Anonymous users can actually use the tools (not just see the login dialog).
+    - Sidebar footer: authenticated shows credit balance (unchanged), anonymous shows "X/5 free AI tries" with sparkles icon.
+    - After each anonymous use, `["anonymous-usage"]` query is invalidated to refresh the count.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Verified with Playwright
+
+**Files changed:**
+- Created: `api/src/core/services/anonymous-usage.service.ts`
+- Created: `api/src/users/controllers/anonymous-usage/index.controller.ts`, `index.ts`
+- Created: `ui/src/apps/ai/lib/use-anonymous-usage.ts`
+- Created: `ui/src/apps/core/components/app-layout/app-sidebar-footer-free-tries.tsx`
+- Modified: `api/src/core/services/index.ts` (registered AnonymousUsageService)
+- Modified: `api/src/users/controllers/index.ts` (registered anonymous-usage controllers)
+- Modified: `api/src/apps/controllers/ai/ask.controller.ts` (anonymous support)
+- Modified: `api/src/apps/controllers/ai/improve-writing.controller.ts` (anonymous support)
+- Modified: `api/src/apps/controllers/ai/grammar-check.controller.ts` (anonymous support)
+- Modified: `api/src/apps/controllers/ai/translation.controller.ts` (anonymous support)
+- Modified: `api/src/apps/controllers/ai/synonym-acronym.controller.ts` (anonymous support)
+- Modified: `ui/src/apps/ai/lib/api.ts` (added fetchAnonymousUsage)
+- Modified: `ui/src/apps/ai/pages/quick-ask-page/quick-ask-page.tsx` (anonymous support)
+- Modified: `ui/src/apps/ai/pages/improve-writing-page/improve-writing-page.tsx` (anonymous support)
+- Modified: `ui/src/apps/ai/pages/grammar-check-page/grammar-check-page.tsx` (anonymous support)
+- Modified: `ui/src/apps/ai/pages/translation-page/translation-page.tsx` (anonymous support)
+- Modified: `ui/src/apps/ai/pages/synonym-acronym-page/synonym-acronym-page.tsx` (anonymous support)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar-footer.tsx` (anonymous tries display)
+- Docs: `docs/ANONYMOUS_AI_ALLOWANCE.md` (new), `dist/NOTE.md`
 
 ### Session 28: User-defined AI Commands — the standout feature (2026-04-05)
 
