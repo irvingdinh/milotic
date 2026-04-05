@@ -4,6 +4,7 @@ import {
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
+  FileImageIcon,
   FingerPrintIcon,
   Key01Icon,
   Link04Icon,
@@ -169,6 +170,14 @@ export const AppSidebar = () => {
                     className="size-4"
                   />
                   Lorem Ipsum
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/image">
+                  <HugeiconsIcon icon={FileImageIcon} className="size-4" />
+                  Image Compressor
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -4,6 +4,7 @@ import {
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
+  FileImageIcon,
   FingerPrintIcon,
   Key01Icon,
   Link04Icon,
@@ -97,6 +98,11 @@ const QUICK_ACCESS = [
     icon: TextAlignJustifyLeftIcon,
     label: "Lorem",
     path: "/app/tools/lorem",
+  },
+  {
+    icon: FileImageIcon,
+    label: "Image",
+    path: "/app/tools/image",
   },
 ];
 

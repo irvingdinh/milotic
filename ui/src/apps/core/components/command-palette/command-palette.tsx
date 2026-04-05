@@ -4,6 +4,7 @@ import {
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
+  FileImageIcon,
   FingerPrintIcon,
   Key01Icon,
   Link04Icon,
@@ -134,6 +135,13 @@ const ITEMS: CommandItem[] = [
     label: "Lorem Ipsum",
     description: "Generate placeholder text for mockups",
     path: "/app/tools/lorem",
+    group: "Tools",
+  },
+  {
+    icon: FileImageIcon,
+    label: "Image Compressor",
+    description: "Compress & convert PNG, JPEG, WebP",
+    path: "/app/tools/image",
     group: "Tools",
   },
 ];

@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Thirteen data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 15 destinations below.
+Fourteen data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 16 destinations below.
 
 **What's ready:**
 - **Command Palette** — The signature interaction pattern. Two mount points:
@@ -20,7 +20,7 @@ Thirteen data transform utilities and the Command Palette are live. The welcome 
   - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 15 destinations
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 16 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -34,17 +34,18 @@ Thirteen data transform utilities and the Command Palette are live. The welcome 
 - `src/apps/tools/pages/color-converter-page/` — Bidirectional multi-field color converter: HEX, RGB, HSL, OKLCH. Edit any format, all others update live. Color swatch preview with native color picker. OKLab conversion matrices, no external deps.
 - `src/apps/tools/pages/markdown-preview-page/` — Live two-panel markdown editor with rendered preview. GFM support (tables, task lists, strikethrough). Copy Markdown, Copy HTML (via DOM ref innerHTML), Clear. Sample content on load. Uses `react-markdown` + `remark-gfm` + `@tailwindcss/typography`.
 - `src/apps/tools/pages/lorem-ipsum-page/` — Placeholder text generator. Mode selector (Paragraphs/Sentences/Words), configurable count, "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. No external deps.
+- `src/apps/tools/pages/image-compressor-page/` — Image compressor/converter. Drag-and-drop or file picker input, format selector (PNG/JPEG/WebP), quality presets (Low/Medium/High/Max), side-by-side before/after preview with checkerboard background, file size comparison with savings percentage. Download and Copy Image. Canvas API, no external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
-- Generator & converter (5/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator
+- Generator & converter (6/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor
 - Interaction model: Command Palette (done)
 
 **Next candidates (pick one):**
-- Generator & converter utilities: Image Compressor, SVG Previewer, Placeholder Image Generator
+- Generator & converter utilities: SVG Previewer, Placeholder Image Generator
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
@@ -55,10 +56,38 @@ Thirteen data transform utilities and the Command Palette are live. The welcome 
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
 - Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
-- Twelve UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown). Pick whichever suits the tool's UX.
+- Thirteen UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown), drag-and-drop file input with side-by-side before/after preview (Image Compressor). Pick whichever suits the tool's UX.
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
 
 ## Sessions
+
+### Session 18: Image Compressor — compress and convert PNG/JPEG/WebP (2026-04-05)
+
+**Task picked:** "Image Compressor / Converter" from IDEA.md — the sixth generator & converter utility, bringing that tier to 6/8. Chosen for mobile utility (compress photos before sharing), a visually distinct UX pattern (drag-and-drop + side-by-side preview), and zero external dependencies (Canvas API only).
+
+**What was done:**
+- Built Image Compressor page at `/app/tools/image` with:
+  - Drag-and-drop zone or click-to-browse file picker. Accepts any image the browser can render (PNG, JPEG, WebP, GIF, BMP, SVG)
+  - Format selector: PNG, JPEG, WebP — toggle group matching QR Code's size selector pattern
+  - Quality presets: Low (30%), Medium (60%), High (80%), Max (100%) — disabled for PNG (lossless)
+  - Convert button re-processes with current format/quality settings
+  - Stats bar: original size + dimensions, output size, savings percentage (green for smaller, red for larger)
+  - Side-by-side before/after preview with checkerboard background (`repeating-conic-gradient`) for transparency visualization
+  - Download saves in selected format, Copy copies to clipboard (falls back to PNG for browser compatibility)
+  - Clear properly revokes all Object URLs to prevent memory leaks
+  - Responsive: side-by-side on desktop, stacked on mobile (`grid-cols-1 md:grid-cols-2`)
+  - No external dependencies — all processing via native Canvas API (`toBlob`)
+- Added "Image Compressor" entry to sidebar with `FileImageIcon`, command palette (16 items total), and welcome page quick access (16 tiles)
+- Verified lint and build pass
+- Deployed to production VM and verified on desktop (1280x720) and mobile (390x844)
+- Functional test: uploaded a 200x200 PNG gradient (107.6 KB), converted to WebP at High quality — output was 1.2 KB (99% smaller)
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/image-compressor-page/image-compressor-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (new item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (new quick access tile)
+- Docs: `docs/IMAGE_COMPRESSOR.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 17: Lorem Ipsum Generator — placeholder text for mockups (2026-04-05)
 
