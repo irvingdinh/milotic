@@ -1,9 +1,133 @@
+import {
+  Clock01Icon,
+  DiceIcon,
+  EnergyIcon,
+  FileDiffIcon,
+  FingerPrintIcon,
+  Key01Icon,
+  Link04Icon,
+  Note01Icon,
+  QrCodeIcon,
+  SearchAreaIcon,
+  SourceCodeIcon,
+  TimeScheduleIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Link } from "react-router";
+
+import { CommandPalette } from "@/apps/core/components/command-palette";
 import { Container } from "@/apps/core/components/container.tsx";
+import { Kbd } from "@/components/ui/kbd.tsx";
+
+const QUICK_ACCESS = [
+  {
+    icon: Note01Icon,
+    label: "Pastes",
+    path: "/app/pastes",
+  },
+  {
+    icon: Link04Icon,
+    label: "URLs",
+    path: "/app/urls",
+  },
+  {
+    icon: SourceCodeIcon,
+    label: "JSON",
+    path: "/app/tools/json",
+  },
+  {
+    icon: EnergyIcon,
+    label: "Base64",
+    path: "/app/tools/base64",
+  },
+  {
+    icon: Clock01Icon,
+    label: "Epoch",
+    path: "/app/tools/epoch",
+  },
+  {
+    icon: Key01Icon,
+    label: "JWT",
+    path: "/app/tools/jwt",
+  },
+  {
+    icon: DiceIcon,
+    label: "UUID",
+    path: "/app/tools/uuid",
+  },
+  {
+    icon: FileDiffIcon,
+    label: "Diff",
+    path: "/app/tools/diff",
+  },
+  {
+    icon: FingerPrintIcon,
+    label: "Hash",
+    path: "/app/tools/hash",
+  },
+  {
+    icon: SearchAreaIcon,
+    label: "Regex",
+    path: "/app/tools/regex",
+  },
+  {
+    icon: QrCodeIcon,
+    label: "QR Code",
+    path: "/app/tools/qr",
+  },
+  {
+    icon: TimeScheduleIcon,
+    label: "Cron",
+    path: "/app/tools/cron",
+  },
+];
 
 export const WelcomePage = () => {
   return (
     <Container>
-      <p>Lorem ipsum dolor sit amet</p>
+      <div className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center py-8">
+        {/* Hero */}
+        <div className="w-full max-w-lg text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">irv.sh</h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Quick-access tools. No install required.
+          </p>
+        </div>
+
+        {/* Command Palette — the hero element */}
+        <div className="mt-6 w-full max-w-lg">
+          <CommandPalette className="bg-popover ring-border rounded-2xl p-3 shadow-sm ring-1" />
+
+          <p className="text-muted-foreground mt-3 text-center text-xs">
+            Use{" "}
+            <Kbd>
+              <span className="text-xs">&#8984;</span>K
+            </Kbd>{" "}
+            anywhere to open this palette
+          </p>
+        </div>
+
+        {/* Quick Access Grid */}
+        <div className="mt-10 w-full max-w-lg">
+          <p className="text-muted-foreground mb-3 text-xs font-medium">
+            Quick Access
+          </p>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {QUICK_ACCESS.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className="hover:bg-accent flex flex-col items-center gap-1.5 rounded-xl p-3 transition-colors"
+              >
+                <div className="bg-muted flex size-9 items-center justify-center rounded-lg">
+                  <HugeiconsIcon icon={item.icon} className="size-4" />
+                </div>
+                <span className="text-xs">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
     </Container>
   );
 };

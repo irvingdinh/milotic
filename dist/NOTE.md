@@ -12,9 +12,15 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Ten data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, two "generator & converter" utilities, and both "lower frequency, high value" tools from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, Hash Generator, Regex Tester, QR Code Generator, and Cron Expression Builder.
+Ten data transform utilities and the Command Palette are live. The welcome page is no longer a placeholder — it features the command palette as the hero element with a quick access grid below.
 
 **What's ready:**
+- **Command Palette** — The signature interaction pattern. Two mount points:
+  - Inline on welcome page (`/`) as the hero element — search, browse, and navigate to any app or tool
+  - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
+  - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
+  - Component: `src/apps/core/components/command-palette/`
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 12 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -25,28 +31,60 @@ Ten data transform utilities are live — all three "high frequency" tools, all 
 - `src/apps/tools/pages/regex-tester-page/` — Live pattern matching with highlighted preview (`<mark>` elements), capture group extraction with `$N` labels, flag toggles (g/i/m/s). `/pattern/flags` notation display. Native `RegExp`, no external deps.
 - `src/apps/tools/pages/qr-code-page/` — Reactive QR code rendering on input. Size selector (S/M/L = 128/256/512px), Download PNG, Copy Image. Uses `qrcode.react` (`QRCodeCanvas`). Pairs naturally with the URL shortener.
 - `src/apps/tools/pages/cron-page/` — Visual cron builder with 8 presets, 5-field editor (MIN/HOUR/DOM/MON/DOW), human-readable description, next 5 execution times. Bidirectional sync between expression and fields. No external deps.
-- Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
+- Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
+- Interaction model: Command Palette (done)
 
 **Next candidates (pick one):**
 - Generator & converter utilities: Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
-- Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
+- Mobile UX audit (Human Steering item — playwright-cli + frontend design skill)
 
 **Architecture notes:**
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
+- Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
 - Ten UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron). Pick whichever suits the tool's UX.
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool).
 
 ## Sessions
+
+### Session 14: Command Palette — the signature interaction pattern (2026-04-05)
+
+**Task picked:** "Command Palette" from IDEA.md — described as "the signature interaction pattern" inspired by Raycast's launcher. The highest-impact feature remaining: the welcome page was a lorem ipsum placeholder, and there was no way to discover all 12 tools from a single entry point.
+
+**What was done:**
+- Built Command Palette component at `src/apps/core/components/command-palette/` with:
+  - Search input that filters all 12 items (2 apps + 10 tools) by label and description
+  - Grouped results: "Apps" (Pastes, URLs) and "Tools" (10 data transform utilities)
+  - Keyboard navigation: Arrow Up/Down to move selection, Enter to navigate, selected item auto-scrolls into view
+  - Mouse interaction: hover to select, click to navigate
+  - No external dependencies — native filtering, keyboard events, existing Dialog component
+- Created `CommandPaletteDialog` — the Cmd+K / Ctrl+K overlay:
+  - Global `keydown` listener for `Meta+K` / `Ctrl+K` toggles the dialog
+  - Positioned at top-20% of viewport, auto-focuses the search input
+  - Mounted in `AppLayout` so it's available on every page
+- Redesigned the Welcome Page (was lorem ipsum) with:
+  - "irv.sh" heading + tagline ("Quick-access tools. No install required.")
+  - Command palette as the hero element — inline, visible, search-ready
+  - Cmd+K keyboard hint below the palette
+  - Quick Access grid — 12 icon tiles (4 columns mobile, 6 columns desktop) linking to all apps and tools
+  - Vertically centered layout
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/core/components/command-palette/command-palette.tsx`, `command-palette-dialog.tsx`, `index.ts`
+- Modified: `ui/src/apps/core/components/app-layout/app-layout.tsx` (mount `CommandPaletteDialog`)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (full redesign)
+- Docs: `docs/COMMAND_PALETTE.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 13: Cron Expression Builder — completing the lower-frequency tier (2026-04-05)
 

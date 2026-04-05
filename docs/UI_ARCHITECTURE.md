@@ -58,10 +58,11 @@ apps/{module}/
 Shared infrastructure used across all modules. Not a feature — just the common foundation.
 
 - **components/app-layout/** — Sidebar, header, breadcrumbs. The shell of every authenticated page.
+- **components/command-palette/** — The signature interaction pattern. Search across all apps and tools with keyboard navigation. Two mount points: inline on the welcome page (hero element) and as a `Cmd+K` / `Ctrl+K` dialog overlay on every page.
 - **components/container.tsx** — Max-width content wrapper.
 - **components/page-metadata-provider.tsx** — Document title and breadcrumb state.
 - **lib/types.ts** — Shared types like `PaginationMeta`.
-- **pages/welcome-page/** — The landing page at `/`.
+- **pages/welcome-page/** — The landing page at `/`. Features the command palette as the hero element and a quick access grid of all apps and tools.
 
 ### `apps/user`
 
@@ -118,7 +119,7 @@ Tools are grouped under a "Tools" section in the sidebar. Future tools (Color Co
 3. Add page components in `pages/{page-name}/`.
 4. Register routes in `router.tsx`.
 5. Add sidebar link in `apps/core/components/app-layout/app-sidebar.tsx`.
-6. The command palette (when built) will pick up modules automatically.
+6. Add the item to the `ITEMS` array in `apps/core/components/command-palette/command-palette.tsx` and to the `QUICK_ACCESS` array in `apps/core/pages/welcome-page/welcome-page.tsx`.
 
 ## Import Conventions
 

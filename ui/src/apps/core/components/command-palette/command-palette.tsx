@@ -1,0 +1,264 @@
+import {
+  Clock01Icon,
+  DiceIcon,
+  EnergyIcon,
+  FileDiffIcon,
+  FingerPrintIcon,
+  Key01Icon,
+  Link04Icon,
+  Note01Icon,
+  QrCodeIcon,
+  Search01Icon,
+  SearchAreaIcon,
+  SourceCodeIcon,
+  TimeScheduleIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router";
+
+import { cn } from "@/lib/utils";
+
+type CommandItem = {
+  icon: typeof Search01Icon;
+  label: string;
+  description: string;
+  path: string;
+  group: "Apps" | "Tools";
+};
+
+const ITEMS: CommandItem[] = [
+  {
+    icon: Note01Icon,
+    label: "Pastes",
+    description: "Encrypted text & code sharing",
+    path: "/app/pastes",
+    group: "Apps",
+  },
+  {
+    icon: Link04Icon,
+    label: "URLs",
+    description: "Shorten any URL",
+    path: "/app/urls",
+    group: "Apps",
+  },
+  {
+    icon: SourceCodeIcon,
+    label: "JSON Formatter",
+    description: "Format, validate & minify JSON",
+    path: "/app/tools/json",
+    group: "Tools",
+  },
+  {
+    icon: EnergyIcon,
+    label: "Base64",
+    description: "Encode & decode Base64 strings",
+    path: "/app/tools/base64",
+    group: "Tools",
+  },
+  {
+    icon: Clock01Icon,
+    label: "Epoch Converter",
+    description: "Unix timestamp to human-readable",
+    path: "/app/tools/epoch",
+    group: "Tools",
+  },
+  {
+    icon: Key01Icon,
+    label: "JWT Decoder",
+    description: "Decode & inspect JSON Web Tokens",
+    path: "/app/tools/jwt",
+    group: "Tools",
+  },
+  {
+    icon: DiceIcon,
+    label: "UUID / ULID",
+    description: "Generate UUIDs and ULIDs",
+    path: "/app/tools/uuid",
+    group: "Tools",
+  },
+  {
+    icon: FileDiffIcon,
+    label: "Diff",
+    description: "Compare two texts side by side",
+    path: "/app/tools/diff",
+    group: "Tools",
+  },
+  {
+    icon: FingerPrintIcon,
+    label: "Hash Generator",
+    description: "SHA-1, SHA-256, SHA-384, SHA-512",
+    path: "/app/tools/hash",
+    group: "Tools",
+  },
+  {
+    icon: SearchAreaIcon,
+    label: "Regex Tester",
+    description: "Test patterns with live matching",
+    path: "/app/tools/regex",
+    group: "Tools",
+  },
+  {
+    icon: QrCodeIcon,
+    label: "QR Code",
+    description: "Generate QR codes from text or URLs",
+    path: "/app/tools/qr",
+    group: "Tools",
+  },
+  {
+    icon: TimeScheduleIcon,
+    label: "Cron Builder",
+    description: "Visual cron expression builder",
+    path: "/app/tools/cron",
+    group: "Tools",
+  },
+];
+
+function groupItems(items: CommandItem[]) {
+  const groups: { label: string; items: CommandItem[] }[] = [];
+  const apps = items.filter((i) => i.group === "Apps");
+  const tools = items.filter((i) => i.group === "Tools");
+  if (apps.length > 0) groups.push({ label: "Apps", items: apps });
+  if (tools.length > 0) groups.push({ label: "Tools", items: tools });
+  return groups;
+}
+
+export function CommandPalette({
+  onNavigate,
+  autoFocus = false,
+  className,
+}: {
+  onNavigate?: () => void;
+  autoFocus?: boolean;
+  className?: string;
+}) {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const filtered = useMemo(() => {
+    if (!query.trim()) return ITEMS;
+    const q = query.toLowerCase();
+    return ITEMS.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q),
+    );
+  }, [query]);
+
+  const groups = useMemo(() => groupItems(filtered), [filtered]);
+
+  // Reset selection when results change
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [filtered]);
+
+  // Scroll selected item into view
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const selected = list.querySelector("[data-selected=true]");
+    if (selected) {
+      selected.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedIndex]);
+
+  const go = useCallback(
+    (item: CommandItem) => {
+      navigate(item.path);
+      setQuery("");
+      onNavigate?.();
+    },
+    [navigate, onNavigate],
+  );
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.min(prev + 1, filtered.length - 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.max(prev - 1, 0));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const item = filtered[selectedIndex];
+        if (item) go(item);
+      }
+    },
+    [filtered, selectedIndex, go],
+  );
+
+  // Track flat index across groups
+  let flatIndex = -1;
+
+  return (
+    <div className={cn("flex flex-col", className)}>
+      <div className="relative">
+        <HugeiconsIcon
+          icon={Search01Icon}
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+        />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Search apps and tools..."
+          autoFocus={autoFocus}
+          className="bg-input/50 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 h-11 w-full rounded-2xl border border-transparent pr-3 pl-10 text-base transition-[color,box-shadow,background-color] outline-none focus-visible:ring-3 md:text-sm"
+        />
+      </div>
+
+      <div
+        ref={listRef}
+        className="mt-2 max-h-[320px] overflow-y-auto overscroll-contain"
+      >
+        {filtered.length === 0 && (
+          <p className="text-muted-foreground py-6 text-center text-sm">
+            No results found.
+          </p>
+        )}
+
+        {groups.map((group) => (
+          <div key={group.label}>
+            <p className="text-muted-foreground px-2 pt-3 pb-1 text-xs font-medium">
+              {group.label}
+            </p>
+            {group.items.map((item) => {
+              flatIndex++;
+              const isSelected = flatIndex === selectedIndex;
+              const idx = flatIndex; // capture for click handler
+
+              return (
+                <button
+                  key={item.path}
+                  data-selected={isSelected}
+                  onClick={() => go(item)}
+                  onMouseEnter={() => setSelectedIndex(idx)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm transition-colors outline-none",
+                    isSelected ? "bg-accent text-accent-foreground" : "",
+                  )}
+                >
+                  <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
+                    <HugeiconsIcon icon={item.icon} className="size-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{item.label}</p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      {item.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
