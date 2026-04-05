@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { Link } from "react-router";
 
 import { usePageMetadata } from "@/apps/core/components/page-metadata-provider.tsx";
+import { ThemeToggle } from "@/components/theme-toggle.tsx";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -73,17 +74,20 @@ export const AppHeader = () => {
         </Breadcrumb>
       </div>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        className="mr-4 md:hidden"
-        onClick={() =>
-          document.dispatchEvent(new Event("open-command-palette"))
-        }
-      >
-        <HugeiconsIcon icon={Search01Icon} className="size-4" />
-        <span className="sr-only">Search</span>
-      </Button>
+      <div className="mr-4 flex items-center gap-1">
+        <ThemeToggle />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          onClick={() =>
+            document.dispatchEvent(new Event("open-command-palette"))
+          }
+        >
+          <HugeiconsIcon icon={Search01Icon} className="size-4" />
+          <span className="sr-only">Search</span>
+        </Button>
+      </div>
     </header>
   );
 };

@@ -1,20 +1,31 @@
-import { Logout01Icon, UserIcon } from "@hugeicons/core-free-icons";
+import {
+  ComputerIcon,
+  Logout01Icon,
+  Moon02Icon,
+  Sun02Icon,
+  UserIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "react-router";
 
 import { useAuth } from "@/apps/user/components/auth-provider.tsx";
+import { useTheme } from "@/components/theme-provider.tsx";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.tsx";
 import { SidebarMenuButton } from "@/components/ui/sidebar.tsx";
 
 export const AppSidebarFooterAuthenticated = () => {
   const { user, signOut } = useAuth();
+  const { setTheme } = useTheme();
 
   const displayName = user?.name ?? "User";
   const email = user?.email ?? "";
@@ -49,6 +60,27 @@ export const AppSidebarFooterAuthenticated = () => {
             Profile
           </DropdownMenuItem>
         </Link>
+
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <HugeiconsIcon icon={Sun02Icon} className="size-4" />
+            Theme
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem onClick={() => setTheme("light")}>
+              <HugeiconsIcon icon={Sun02Icon} className="size-4" />
+              Light
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTheme("dark")}>
+              <HugeiconsIcon icon={Moon02Icon} className="size-4" />
+              Dark
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTheme("system")}>
+              <HugeiconsIcon icon={ComputerIcon} className="size-4" />
+              System
+            </DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
 
         <DropdownMenuSeparator />
 

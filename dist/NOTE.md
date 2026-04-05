@@ -10,10 +10,11 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Profile page is now live. Welcome page has all 3 sections from IDEA.md.
+Dark mode toggle is now live. All features working across desktop and mobile.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed (with AI TLDR generation)
+- **Dark Mode**: Light/Dark/System toggle in header + user dropdown. Persists to localStorage. See `docs/DARK_MODE.md`.
 - **Profile Page**: User info (avatar, name, email, member since, credits) + 3 tabbed history sections (Pastes, URLs, AI Commands) with item counts. See `docs/PROFILE.md`.
 - **Welcome Page**: All 3 sections complete — Command Palette (hero), Quick Access Grid (25 tiles), Curated Feed (latest 6 feed cards). See `docs/FEED.md`.
 - **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each for authenticated, 5 free tries for anonymous)
@@ -41,11 +42,11 @@ Profile page is now live. Welcome page has all 3 sections from IDEA.md.
 - Feed AI TLDR (done) — scrape + summarize feed links
 - Google OAuth (done in code) — frontend + backend ready
 - Profile page (done) — user info + tabbed history
+- Dark mode (done) — light/dark/system toggle
 
 **Next candidates (pick one):**
 - Quick actions in command palette — "new paste", "shorten URL" as direct actions
 - Zero credits state — clean message with reset time at zero balance
-- Dark mode toggle — theme switching support
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Authenticated: deducts credits via `CreditService.consume()`. Anonymous: deducts from session allowance via `AnonymousUsageService.consume()`. Streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
@@ -66,8 +67,37 @@ Profile page is now live. Welcome page has all 3 sections from IDEA.md.
 - **Docker CA certificates**: `api/Dockerfile` runtime stage installs `ca-certificates` and sets `NODE_OPTIONS=--use-openssl-ca`. Required because `node:22-slim` doesn't include system CA certs, and Node.js doesn't use them by default. Without this, outbound HTTPS fetches (like scraping pages for AI TLDR) fail with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`.
 - **Welcome Page Curated Feed**: `useQuery(["feeds", 1, ""])` with 60s stale time. Slices first 6 items from page 1. Uses `extractDomain(url)` helper to show domain names instead of author names. Wider container (`max-w-3xl`) than palette/quick access (`max-w-lg`). Hidden when no items (no empty state — just doesn't render). Loading shows 3 skeleton cards.
 - **Profile Page**: Reuses existing API endpoints (`fetchPastes`, `fetchUrls`, `fetchAiCommands`) — no new backend needed. Tab state via `useState<Tab>`. `TabContent` helper renders loading/empty/list states. Tab counts from `meta.total` (paginated) or array length (commands). Accessible from sidebar footer user dropdown.
+- **Dark Mode**: CSS variables in `globals.css` (`:root` for light, `.dark` for dark). `ThemeProvider` in `components/theme-provider.tsx` wraps app in `main.tsx`. `useTheme()` hook returns `{theme, setTheme}`. `ThemeToggle` component (`components/theme-toggle.tsx`) — dropdown button with Light/Dark/System options, icon changes per state. Also available as submenu in authenticated user dropdown. Persistence via `localStorage` key `vite-ui-theme`. System mode listens to `prefers-color-scheme` media query. All components use semantic tokens — zero hardcoded colors.
 
 ## Sessions
+
+### Session 34: Dark Mode Toggle — theme switching support (2026-04-05)
+
+**Task picked:** "Dark mode toggle" from next candidates — add light/dark/system theme switching. Chosen because it's the most immediately useful feature for phone usage (no blinding white screen at night), and the CSS infrastructure was already 100% ready (shadcn/ui's CSS variables for both `:root` and `.dark` were pre-defined in `globals.css`).
+
+**What was done:**
+- Built Dark Mode Toggle — frontend-only feature (no backend changes needed):
+  - **ThemeProvider** already existed in `components/theme-provider.tsx` (dark/light/system, localStorage persistence, system preference listener via `prefers-color-scheme` media query). Zero changes needed.
+  - **ThemeToggle component** (`components/theme-toggle.tsx`): Dropdown button with 3 options (Light, Dark, System). Icon changes to reflect current theme — `Sun02Icon` for light, `Moon02Icon` for dark, `ComputerIcon` for system.
+  - **Header integration** (`app-header.tsx`): Toggle button added to the right side of the header bar, visible on all pages (desktop + mobile), next to the mobile search button.
+  - **User dropdown integration** (`app-sidebar-footer-authenticated.tsx`): "Theme" submenu with same 3 options added to the authenticated user's dropdown menu (between Profile and Log Out).
+  - All UI components already used semantic CSS variable tokens (`bg-background`, `text-foreground`, `bg-muted`, etc.) — dark mode works automatically across all pages with zero component changes.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshot (1280x720): light mode welcome page with theme toggle visible in header
+- Desktop screenshot: dark mode welcome page — full dark theme applied
+- Desktop screenshot: dark mode JSON Formatter tool — sidebar, header, textarea all properly themed
+- Mobile screenshot (390x844): dark mode welcome page — moon icon visible next to search
+- Mobile screenshot: light mode after switching back — sun icon shows
+- localStorage persistence confirmed: `vite-ui-theme` key stores selected theme
+
+**Files changed:**
+- Created: `ui/src/components/theme-toggle.tsx` (ThemeToggle dropdown component)
+- Modified: `ui/src/apps/core/components/app-layout/app-header.tsx` (added ThemeToggle to header)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar-footer-authenticated.tsx` (added Theme submenu to user dropdown)
+- Docs: `docs/DARK_MODE.md` (new), `dist/NOTE.md`
 
 ### Session 33: Profile Page — user info + tabbed history (2026-04-05)
 
