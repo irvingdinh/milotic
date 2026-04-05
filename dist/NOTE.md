@@ -10,34 +10,77 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-All sixteen data transform/generator/converter utilities, Command Palette, Feed app, and the Credits System are live. The credits system is the prerequisite for AI tools — the next major feature tier.
+AI tools are live. Quick Ask AI is the first, establishing the OpenRouter backend integration. All 16 data transform tools, 3 apps, credits system, and command palette remain operational.
 
 **What's ready:**
-- **3 Apps**: Pastes, URLs, Feed (19 destinations total in command palette + quick access grid)
+- **3 Apps**: Pastes, URLs, Feed
+- **1 AI Tool**: Quick Ask AI (streaming, 1 credit/question)
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer. `CreditService` exported for future AI tool controllers.
-- **Playwright Login Automation**: SOLVED. Use Firebase Admin custom token + `signInWithCustomToken` in the browser. See `docs/PLAYWRIGHT_LOGIN.md` for the full recipe. Auth state can be saved/loaded with `playwright-cli state-save/state-load`.
+- **21 destinations** total in command palette + quick access grid (3 groups: Apps, AI, Tools)
+- **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
+- **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
+- **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
 
 **Completed from IDEA.md:**
 - All data transform tools (16/16)
 - Command Palette (done)
 - Feed app V1 (done, without AI TLDR)
 - Credits system (done)
+- Quick Ask AI (done) — first AI tool
 
 **Next candidates (pick one):**
-- AI tools — start with "Quick Ask AI" (requires OpenRouter integration on backend, see IDEA.md for spec)
-- Feed AI TLDR integration (requires AI backend, natural extension of AI tools)
-- User-defined AI commands (requires AI backend + credits system already in place)
+- More AI presets: "AI Improve Writing", "AI Grammar Check", "AI Translation" — same pattern as Quick Ask but with specialized system prompts. Each is a new controller + page.
+- Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
+- User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md
 
 **Architecture notes:**
+- **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Deducts credits upfront via `CreditService.consume()`, then streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
+- **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
-- Credits are included in `GET /api/auth` response (field: `credits`), so the frontend gets them automatically via the auth query (10-min refetch + window focus).
 - Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
 - Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
+- AI: `apps/ai/` — `lib/api.ts` (streaming fetch), `pages/quick-ask-page/`
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 24: Quick Ask AI — first AI tool with OpenRouter streaming (2026-04-05)
+
+**Task picked:** "Quick Ask AI" from IDEA.md — the first AI-powered tool, establishing the OpenRouter backend integration pattern. Chosen because credits system was ready, `OPENROUTER_API_KEY` was already in `.env.example`, and this is the foundation for all future AI tools (AI Improve Writing, Grammar Check, Translation, user-defined commands).
+
+**What was done:**
+- Built Quick Ask AI — full-stack feature:
+  - **Backend** (NestJS):
+    - `OpenRouterService`: shared service in `core/services/external/`. Async generator `chatStream()` that wraps the OpenRouter `/api/v1/chat/completions` endpoint with streaming. Configurable model, temperature, max_tokens per call. Parses SSE chunks and yields content strings.
+    - `AskController`: `POST /api/apps/ai/ask`. Validates auth via `OptionalAuthGuard`, deducts 1 credit via `CreditService.consume()`, streams response as SSE (`data: {"content": "..."}` events). Manual response handling via `@Res()` for streaming support.
+    - Added `openrouter.apiKey` to `AppConfig` (optional — throws at call time if not set, not at startup).
+  - **Frontend** (React):
+    - `streamAskAI()` API client: reads SSE stream via `ReadableStream`, calls `onChunk` callback for each content chunk.
+    - `QuickAskPage`: textarea input, "Ask · 1 credit" button (or "Sign in to ask" for unauthenticated), Stop button during streaming, Copy/Clear. Response rendered as Markdown via `react-markdown` + `remark-gfm` with prose styling. Blinking cursor during streaming. Cmd+Enter / Ctrl+Enter keyboard shortcut. Invalidates auth query after response to update credit display.
+  - Added "AI" group to sidebar (between Apps and Tools), command palette (3 groups: Apps, AI, Tools), and welcome page quick access grid (20 items total).
+  - Model: `google/gemini-2.0-flash-001`, temperature 0.7, max 4096 tokens.
+
+**Verification:**
+- API route registered: `POST /api/apps/ai/ask` ✓
+- Unauthenticated request returns 401 ✓
+- Desktop screenshot (1280x720): sidebar shows AI group, breadcrumb "AI > Quick Ask", textarea + button ✓
+- Mobile screenshot (390x844): clean layout, proper sizing ✓
+- Welcome page: command palette shows "AI" group with "Quick Ask AI" entry ✓
+
+**Files changed:**
+- Created: `api/src/core/services/external/openrouter.service.ts`
+- Created: `api/src/apps/controllers/ai/ask.controller.ts`, `index.ts`
+- Created: `ui/src/apps/ai/lib/api.ts`
+- Created: `ui/src/apps/ai/pages/quick-ask-page/quick-ask-page.tsx`, `index.ts`
+- Modified: `api/src/core/config/config.ts` (added openrouter config)
+- Modified: `api/src/core/services/external/index.ts` (added OpenRouterService)
+- Modified: `api/src/apps/controllers/index.ts` (added aiControllers)
+- Modified: `ui/src/router.tsx` (new route)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (AI group)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (AI group + item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (Ask AI tile)
+- Docs: `docs/QUICK_ASK_AI.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 23: Credits System + Playwright Login Automation (2026-04-05)
 

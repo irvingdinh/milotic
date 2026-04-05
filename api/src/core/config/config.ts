@@ -14,6 +14,9 @@ export interface AppConfig {
   firebase: {
     serviceAccount: ServiceAccount;
   };
+  openrouter: {
+    apiKey: string | undefined;
+  };
   jwt: {
     secret: string;
     accessTokenExpiresIn: number;
@@ -37,6 +40,9 @@ export const config = (): { root: AppConfig } => ({
     },
     firebase: {
       serviceAccount: ensureFirebaseServiceAccount(),
+    },
+    openrouter: {
+      apiKey: process.env.OPENROUTER_API_KEY || undefined,
     },
     jwt: {
       secret: process.env.JWT_SECRET || 'dev-jwt-secret-change-me',

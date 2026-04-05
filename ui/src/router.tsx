@@ -52,6 +52,7 @@ const SvgPreviewerPage = lazy(
 const PlaceholderImagePage = lazy(
   () => import("./apps/tools/pages/placeholder-image-page"),
 );
+const QuickAskPage = lazy(() => import("./apps/ai/pages/quick-ask-page"));
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -96,6 +97,7 @@ export const Router = () => {
               path="/app/tools/placeholder"
               element={<PlaceholderImagePage />}
             />
+            <Route path="/app/ai/ask" element={<QuickAskPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

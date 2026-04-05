@@ -18,6 +18,7 @@ ui/src/
 ├── apps/
 │   ├── core/            # Shared app infrastructure
 │   ├── user/            # Authentication & user management
+│   ├── ai/              # AI-powered tools
 │   ├── pastes/          # Pastes feature
 │   ├── urls/            # URL shortener feature
 │   ├── feeds/           # Curated link blog
@@ -104,6 +105,15 @@ Curated link blog with TLDRs.
 - **lib/api.ts** — `fetchFeeds`, `createFeed`, `deleteFeed`, `fetchOgMetadata`.
 - **lib/types.ts** — `ApiFeedItem`, `ApiOgMetadata`.
 - **pages/feeds-page/** — Card grid of curated links at `/app/feeds`. Whitelisted authors see an inline creation form with OG metadata auto-fetch.
+
+### `apps/ai`
+
+AI-powered tools that require authentication and credits.
+
+- **lib/api.ts** — `streamAskAI` — streaming fetch client for SSE responses.
+- **pages/quick-ask-page/** — "Quick Ask AI" at `/app/ai/ask`. Textarea input, streaming Markdown response via OpenRouter, 1 credit per question. Supports Cmd+Enter to send, Stop to abort, Copy, Clear.
+
+AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools.
 
 ### `apps/tools`
 

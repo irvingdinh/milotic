@@ -9,6 +9,7 @@ import {
   Image02Icon,
   Key01Icon,
   Link04Icon,
+  MessageSearch01Icon,
   News01Icon,
   Note01Icon,
   PenTool01Icon,
@@ -31,7 +32,7 @@ type CommandItem = {
   label: string;
   description: string;
   path: string;
-  group: "Apps" | "Tools";
+  group: "Apps" | "AI" | "Tools";
 };
 
 const ITEMS: CommandItem[] = [
@@ -55,6 +56,13 @@ const ITEMS: CommandItem[] = [
     description: "Curated links with TLDRs",
     path: "/app/feeds",
     group: "Apps",
+  },
+  {
+    icon: MessageSearch01Icon,
+    label: "Quick Ask AI",
+    description: "Ask anything, get an AI-powered answer",
+    path: "/app/ai/ask",
+    group: "AI",
   },
   {
     icon: SourceCodeIcon,
@@ -173,8 +181,10 @@ const ITEMS: CommandItem[] = [
 function groupItems(items: CommandItem[]) {
   const groups: { label: string; items: CommandItem[] }[] = [];
   const apps = items.filter((i) => i.group === "Apps");
+  const ai = items.filter((i) => i.group === "AI");
   const tools = items.filter((i) => i.group === "Tools");
   if (apps.length > 0) groups.push({ label: "Apps", items: apps });
+  if (ai.length > 0) groups.push({ label: "AI", items: ai });
   if (tools.length > 0) groups.push({ label: "Tools", items: tools });
   return groups;
 }

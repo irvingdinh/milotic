@@ -9,6 +9,7 @@ import {
   Image02Icon,
   Key01Icon,
   Link04Icon,
+  MessageSearch01Icon,
   News01Icon,
   Note01Icon,
   PenTool01Icon,
@@ -41,6 +42,11 @@ const QUICK_ACCESS = [
     icon: News01Icon,
     label: "Feed",
     path: "/app/feeds",
+  },
+  {
+    icon: MessageSearch01Icon,
+    label: "Ask AI",
+    path: "/app/ai/ask",
   },
   {
     icon: SourceCodeIcon,

@@ -9,6 +9,7 @@ import {
   Image02Icon,
   Key01Icon,
   Link04Icon,
+  MessageSearch01Icon,
   News01Icon,
   Note01Icon,
   PenTool01Icon,
@@ -68,6 +69,23 @@ export const AppSidebar = () => {
                 <Link to="/app/feeds">
                   <HugeiconsIcon icon={News01Icon} className="size-4" />
                   Feed
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>AI</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/ai/ask">
+                  <HugeiconsIcon
+                    icon={MessageSearch01Icon}
+                    className="size-4"
+                  />
+                  Quick Ask
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
