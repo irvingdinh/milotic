@@ -112,6 +112,40 @@ The five built-in presets above are implemented as the same structure, just pre-
 - **Feed** — a curated link blog. Whitelisted authors (hardcoded user IDs/emails) post links with TLDRs. Thumbnails are auto-fetched from the source's Open Graph metadata. An "AI Generate TLDR" button scrapes the linked page and drafts the summary, showcasing the AI integration naturally. Just another app in the architecture — a new controller, entity, and page.
 - **AI tools** — the built-in presets and user-defined AI commands described above.
 
+### Ideas: Data Transform Utilities
+
+Stateless, no database needed, no auth required. "Paste in, get out" tools that live in the command palette. The differentiator is clean UI with zero ads — every existing alternative is SEO-farm garbage.
+
+**High frequency (multiple times per day):**
+
+- **JSON Formatter / Validator** — paste minified JSON, get pretty-printed and validated output.
+- **Base64 Encode / Decode** — encode or decode base64 strings. Essential for JWTs, API payloads, encoded configs.
+- **Epoch / Timestamp Converter** — unix timestamp to human-readable and back. For reading logs and debugging APIs.
+
+**Medium frequency (a few times per week):**
+
+- **JWT Decoder** — paste a JWT, see header, payload, and expiry in human-readable form.
+- **Diff Tool** — paste two texts side by side, see the diff highlighted. For comparing configs, API responses, or changes without git.
+- **UUID / ULID Generator** — generate IDs on demand.
+
+**Lower frequency, high value:**
+
+- **Regex Tester** — write a pattern, test against sample input, see matches highlighted live.
+- **Cron Expression Builder** — visual cron builder with human-readable explanation of the schedule.
+
+### Ideas: Generator & Converter Utilities
+
+Stateless tools that produce or convert visual/structured output. No network I/O to external systems — everything runs client-side or against simple APIs.
+
+- **QR Code Generator** — paste a URL or text, get a QR code. Pairs naturally with the URL shortener: shorten + QR in one flow.
+- **Color Converter** — hex to RGB to HSL to oklch and back. Useful every time you're adjusting design tokens or working with Tailwind themes.
+- **Markdown Preview** — paste markdown, see rendered output live. Useful for previewing READMEs, PR descriptions, and docs before posting.
+- **Hash Generator** — input text, output MD5 / SHA-1 / SHA-256 / SHA-512 hashes. For verifying file integrity or generating checksums.
+- **Lorem Ipsum Generator** — generate placeholder text by paragraphs, sentences, or words count. For mockups and prototyping.
+- **Image Compressor / Converter** — drop an image, compress it or convert between PNG / JPEG / WebP. Runs entirely client-side using Canvas API. Useful for optimizing assets before upload.
+- **SVG Previewer / Optimizer** — paste SVG markup, see the render, get an optimized version. For cleaning up icons and illustrations.
+- **Placeholder Image Generator** — generate solid color or gradient placeholder images at a specified size. For wireframes and mockups.
+
 ### Adding new apps
 
 The architecture supports new apps with minimal friction:

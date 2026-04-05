@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Outlet } from "react-router";
 
-import { useAuth } from "@/components/auth-provider.tsx";
-import { Container } from "@/components/container.tsx";
+import { Container } from "@/apps/core/components/container.tsx";
+import { useAuth } from "@/apps/user/components/auth-provider.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 

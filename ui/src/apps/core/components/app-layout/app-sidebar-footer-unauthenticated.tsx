@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useAuth } from "@/components/auth-provider.tsx";
+import { useAuth } from "@/apps/user/components/auth-provider.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
   Dialog,

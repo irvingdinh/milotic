@@ -1,11 +1,11 @@
 import "./styles/globals.css";
-import "./lib/firebase";
+import "@/apps/user/lib/firebase";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { AuthProvider } from "@/components/auth-provider.tsx";
+import { AuthProvider } from "@/apps/user/components/auth-provider.tsx";
 import { ThemeProvider } from "@/components/theme-provider.tsx";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
 

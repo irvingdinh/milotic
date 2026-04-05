@@ -1,12 +1,14 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 
-import { AppLayout } from "@/components/app-layout";
-import { AuthGuard } from "@/components/auth-guard.tsx";
-import { PageMetadataProvider } from "@/components/page-metadata-provider.tsx";
+import { AppLayout } from "@/apps/core/components/app-layout";
+import { PageMetadataProvider } from "@/apps/core/components/page-metadata-provider.tsx";
+import { AuthGuard } from "@/apps/user/components/auth-guard.tsx";
 
-const WelcomePage = lazy(() => import("./pages/welcome-page"));
-const ProfileEditPage = lazy(() => import("./pages/profile-edit-page"));
+const WelcomePage = lazy(() => import("./apps/core/pages/welcome-page"));
+const ProfileEditPage = lazy(
+  () => import("./apps/user/pages/profile-edit-page"),
+);
 const PastePage = lazy(() => import("./apps/pastes/pages/paste-page"));
 const PastesPage = lazy(() => import("./apps/pastes/pages/pastes-page"));
 const UrlPage = lazy(() => import("./apps/urls/pages/url-page"));

@@ -1,4 +1,4 @@
-import { useAuth } from "@/components/auth-provider.tsx";
+import { useAuth } from "@/apps/user/components/auth-provider.tsx";
 import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 

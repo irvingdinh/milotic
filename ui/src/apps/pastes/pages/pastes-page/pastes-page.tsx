@@ -3,12 +3,15 @@ import { logEvent } from "firebase/analytics";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
-import { useAuth } from "@/components/auth-provider";
-import { Container } from "@/components/container";
+import { Container } from "@/apps/core/components/container";
 import {
   usePageBreadcrumb,
   usePageTitle,
-} from "@/components/page-metadata-provider";
+} from "@/apps/core/components/page-metadata-provider";
+import { createPaste, fetchPastes } from "@/apps/pastes/lib/api";
+import { encryptBody } from "@/apps/pastes/lib/crypto";
+import { useAuth } from "@/apps/user/components/auth-provider";
+import { analytics } from "@/apps/user/lib/firebase";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,9 +27,6 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { createPaste, fetchPastes } from "@/lib/api";
-import { encryptBody } from "@/lib/crypto";
-import { analytics } from "@/lib/firebase";
 
 const breadcrumbs = [{ label: "Pastes" }];
 

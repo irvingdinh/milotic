@@ -1,4 +1,4 @@
-import { Container } from "@/components/container.tsx";
+import { Container } from "@/apps/core/components/container.tsx";
 
 export const WelcomePage = () => {
   return (

@@ -2,8 +2,8 @@ import { Link04Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "react-router";
 
-import { AppSidebarFooter } from "@/components/app-layout/app-sidebar-footer.tsx";
-import { AppSidebarHeader } from "@/components/app-layout/app-sidebar-header.tsx";
+import { AppSidebarFooter } from "@/apps/core/components/app-layout/app-sidebar-footer.tsx";
+import { AppSidebarHeader } from "@/apps/core/components/app-layout/app-sidebar-header.tsx";
 import {
   Sidebar,
   SidebarContent,

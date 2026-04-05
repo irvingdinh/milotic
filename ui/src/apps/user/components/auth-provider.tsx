@@ -15,9 +15,9 @@ import {
   useState,
 } from "react";
 
-import { fetchAuth, postLogin, postLogout } from "@/lib/api";
-import { auth } from "@/lib/firebase";
-import type { ApiUser } from "@/lib/types";
+import { fetchAuth, postLogin, postLogout } from "@/apps/user/lib/api";
+import { auth } from "@/apps/user/lib/firebase";
+import type { ApiUser } from "@/apps/user/lib/types";
 
 const STORAGE_KEY = "milotic-signin-email";
 const googleProvider = new GoogleAuthProvider();

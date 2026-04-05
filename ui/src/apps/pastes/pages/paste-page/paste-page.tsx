@@ -2,17 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useLocation, useParams } from "react-router";
 
-import { Container } from "@/components/container";
+import { Container } from "@/apps/core/components/container";
 import {
   usePageBreadcrumb,
   usePageTitle,
-} from "@/components/page-metadata-provider";
+} from "@/apps/core/components/page-metadata-provider";
+import { fetchPaste } from "@/apps/pastes/lib/api";
+import { decryptBody } from "@/apps/pastes/lib/crypto";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchPaste } from "@/lib/api";
-import { decryptBody } from "@/lib/crypto";
 
 export const PastePage = () => {
   const { id } = useParams<{ id: string }>();

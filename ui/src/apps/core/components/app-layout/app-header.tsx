@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
 
-import { usePageMetadata } from "@/components/page-metadata-provider.tsx";
+import { usePageMetadata } from "@/apps/core/components/page-metadata-provider.tsx";
 import {
   Breadcrumb,
   BreadcrumbItem,

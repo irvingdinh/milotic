@@ -3,18 +3,18 @@ import { logEvent } from "firebase/analytics";
 import { type FormEvent, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { useAuth } from "@/components/auth-provider";
-import { Container } from "@/components/container";
+import { Container } from "@/apps/core/components/container";
 import {
   usePageBreadcrumb,
   usePageTitle,
-} from "@/components/page-metadata-provider";
+} from "@/apps/core/components/page-metadata-provider";
+import { createUrl, fetchUrls } from "@/apps/urls/lib/api";
+import { useAuth } from "@/apps/user/components/auth-provider";
+import { analytics } from "@/apps/user/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createUrl, fetchUrls } from "@/lib/api";
-import { analytics } from "@/lib/firebase";
 
 import { UrlResultCard } from "../../components/url-result-card";
 

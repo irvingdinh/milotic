@@ -2,7 +2,7 @@ import { Logout01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "react-router";
 
-import { useAuth } from "@/components/auth-provider.tsx";
+import { useAuth } from "@/apps/user/components/auth-provider.tsx";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar.tsx";
 import {
   DropdownMenu,

@@ -3,8 +3,8 @@ import { logEvent } from "firebase/analytics";
 import { useEffect, useRef } from "react";
 import { useParams } from "react-router";
 
-import { resolveSlug } from "@/lib/api";
-import { analytics } from "@/lib/firebase";
+import { resolveSlug } from "@/apps/urls/lib/api";
+import { analytics } from "@/apps/user/lib/firebase";
 
 export const UrlPage = () => {
   const { slug } = useParams<{ slug: string }>();

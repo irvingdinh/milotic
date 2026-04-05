@@ -1,0 +1,112 @@
+# UI Architecture
+
+## Module Structure
+
+The UI follows a modular architecture where each feature is self-packaged under `ui/src/apps/`. Top-level directories are reserved for 3rd-party infrastructure.
+
+```
+ui/src/
+├── components/
+│   ├── ui/              # shadcn/Radix components (3rd party, do not modify)
+│   └── theme-provider   # Theme context wrapper (3rd party pattern)
+├── hooks/
+│   └── use-mobile.ts    # shadcn companion hook
+├── lib/
+│   └── utils.ts         # cn() utility for shadcn
+├── styles/
+│   └── globals.css      # Tailwind + theme tokens
+├── apps/
+│   ├── core/            # Shared app infrastructure
+│   ├── user/            # Authentication & user management
+│   ├── pastes/          # Pastes feature
+│   └── urls/            # URL shortener feature
+├── main.tsx             # App entry point
+└── router.tsx           # Route definitions
+```
+
+## Top Level (3rd Party Only)
+
+- `components/ui/` — shadcn components. Generated, not hand-written.
+- `components/theme-provider.tsx` — Dark/light theme context.
+- `lib/utils.ts` — The `cn()` function used by all shadcn components.
+- `hooks/use-mobile.ts` — Responsive breakpoint hook used by shadcn sidebar.
+
+These exist at the top level because they are part of the shadcn/Radix infrastructure, not application logic.
+
+## Module Convention
+
+Each module under `apps/` is self-packaged:
+
+```
+apps/{module}/
+├── components/    # Module-specific React components
+├── lib/
+│   ├── api.ts     # API client functions for this module
+│   ├── types.ts   # TypeScript interfaces for this module
+│   └── ...        # Other module utilities (e.g., crypto.ts for pastes)
+└── pages/         # Route-level page components
+    └── {page-name}/
+        ├── index.ts           # Default export barrel
+        └── {page-name}.tsx    # Page component
+```
+
+## Module Descriptions
+
+### `apps/core`
+
+Shared infrastructure used across all modules. Not a feature — just the common foundation.
+
+- **components/app-layout/** — Sidebar, header, breadcrumbs. The shell of every authenticated page.
+- **components/container.tsx** — Max-width content wrapper.
+- **components/page-metadata-provider.tsx** — Document title and breadcrumb state.
+- **lib/types.ts** — Shared types like `PaginationMeta`.
+- **pages/welcome-page/** — The landing page at `/`.
+
+### `apps/user`
+
+Authentication and user identity.
+
+- **components/auth-provider.tsx** — Auth context with Firebase magic link + Google OAuth. Exports `useAuth()`.
+- **components/auth-guard.tsx** — Route guard that prompts login for protected pages.
+- **lib/firebase.ts** — Firebase app initialization.
+- **lib/api.ts** — `fetchAuth`, `postLogin`, `postLogout`.
+- **lib/types.ts** — `ApiUser`.
+- **pages/profile-edit-page/** — User profile at `/profile`.
+
+### `apps/pastes`
+
+Text/code sharing with client-side encryption.
+
+- **lib/api.ts** — `createPaste`, `fetchPastes`, `fetchPaste`.
+- **lib/types.ts** — `ApiPaste`, `ApiPasteListItem`.
+- **lib/crypto.ts** — AES-GCM encryption/decryption with PBKDF2 key derivation.
+- **pages/pastes-page/** — Create + list pastes at `/app/pastes`.
+- **pages/paste-page/** — View a single paste at `/app/pastes/:id`.
+
+### `apps/urls`
+
+URL shortener.
+
+- **lib/api.ts** — `createUrl`, `fetchUrls`, `resolveSlug`.
+- **lib/types.ts** — `ApiUrl`.
+- **components/url-result-card.tsx** — Short URL display with copy button.
+- **pages/urls-page/** — Shorten + list URLs at `/app/urls`.
+- **pages/url-page/** — Redirect page at `/r/:slug`.
+
+## Adding a New Module
+
+1. Create `apps/{name}/` with `components/`, `lib/`, `pages/` directories.
+2. Define types in `lib/types.ts`, API functions in `lib/api.ts`.
+3. Add page components in `pages/{page-name}/`.
+4. Register routes in `router.tsx`.
+5. Add sidebar link in `apps/core/components/app-layout/app-sidebar.tsx`.
+6. The command palette (when built) will pick up modules automatically.
+
+## Import Conventions
+
+- `@/components/ui/*` — shadcn components (top-level 3rd party)
+- `@/apps/core/*` — shared app infrastructure
+- `@/apps/user/*` — auth/user module
+- `@/apps/{module}/*` — feature modules
+- `@/lib/utils` — `cn()` utility (shadcn companion)
+- `@/hooks/*` — shadcn companion hooks
