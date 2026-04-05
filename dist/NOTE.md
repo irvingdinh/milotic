@@ -10,14 +10,15 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Dynamic command palette is now live — user's custom AI commands appear directly in Cmd+K alongside built-in tools.
+Feed AI TLDR is now live — the "AI Generate" button in the Feed creation form scrapes the linked page and drafts a TLDR summary via OpenRouter.
 
 **What's ready:**
-- **3 Apps**: Pastes, URLs, Feed
+- **3 Apps**: Pastes, URLs, Feed (now with AI TLDR generation)
 - **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each for authenticated, 5 free tries for anonymous)
 - **User-defined AI Commands**: CRUD + streaming execution. Users create custom commands with their own system prompts. See `docs/AI_COMMANDS.md`.
 - **Dynamic Command Palette**: User's custom AI commands appear in Cmd+K with emoji icons, searchable by name, in a dedicated "My Commands" group. See `docs/COMMAND_PALETTE.md`.
 - **Anonymous AI Allowance**: 5 free uses per session for unauthenticated users, cookie-based tracking. See `docs/ANONYMOUS_AI_ALLOWANCE.md`.
+- **Feed AI TLDR**: "AI Generate" button next to TLDR label in Feed creation form. Scrapes page, summarizes via OpenRouter (1 credit). See `docs/FEED.md`.
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
 - **26+ destinations** in command palette (26 built-in + user's custom commands, 25 in quick access grid), 4 groups: Apps, AI, My Commands, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
@@ -27,15 +28,15 @@ Dynamic command palette is now live — user's custom AI commands appear directl
 **Completed from IDEA.md:**
 - All data transform tools (16/16)
 - Command Palette (done, now dynamic with user commands)
-- Feed app V1 (done, without AI TLDR)
+- Feed app (done, with AI TLDR)
 - Credits system (done)
 - All 5 built-in AI presets (5/5): Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym
 - User-defined AI commands (done) — the standout feature
 - Anonymous AI allowance (done) — 5 free uses per session
 - Dynamic command palette (done) — user commands in Cmd+K
+- Feed AI TLDR (done) — scrape + summarize feed links
 
 **Next candidates (pick one):**
-- Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
 - Google OAuth — add as second auth method alongside magic link
 
 **Architecture notes:**
@@ -53,8 +54,42 @@ Dynamic command palette is now live — user's custom AI commands appear directl
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
 - AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports + commands CRUD + anonymous usage), `lib/types.ts` (ApiAiCommand), `lib/use-anonymous-usage.ts` (hook), pages for each tool
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
+- **Feed AI TLDR**: `AiTldrController` in `apps/controllers/feeds/ai-tldr.controller.ts`. `POST /api/apps/feeds/ai-tldr` — fetches URL, strips HTML to plain text (removes scripts, styles, nav, header, footer), truncates to ~8000 chars, summarizes via OpenRouterService (temperature 0.3, max 256 tokens). Non-streaming — collects full response and returns `{ data: { tldr } }`. 1 credit cost. Frontend: `generateAiTldr()` in `apps/feeds/lib/api.ts`, "AI Generate" ghost button next to TLDR label in creation form.
+- **Docker CA certificates**: `api/Dockerfile` runtime stage installs `ca-certificates` and sets `NODE_OPTIONS=--use-openssl-ca`. Required because `node:22-slim` doesn't include system CA certs, and Node.js doesn't use them by default. Without this, outbound HTTPS fetches (like scraping pages for AI TLDR) fail with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`.
 
 ## Sessions
+
+### Session 31: Feed AI TLDR — scrape + summarize feed links (2026-04-05)
+
+**Task picked:** "Feed AI TLDR integration" from next candidates — add an "AI Generate TLDR" button to the Feed creation form that scrapes the linked page and drafts a summary via OpenRouter. Chosen because it's explicitly called out in IDEA.md ("An 'AI Generate TLDR' button scrapes the linked page and drafts the summary, showcasing the AI integration naturally"), leverages existing OpenRouterService, and completes the Feed app feature set.
+
+**What was done:**
+- Built Feed AI TLDR — full-stack feature:
+  - **Backend** (NestJS):
+    - `AiTldrController` at `POST /api/apps/feeds/ai-tldr`. Fetches URL HTML, strips to plain text via `stripHtmlToText()` (removes script/style/nav/header/footer blocks, strips tags, decodes entities, collapses whitespace, truncates to 8000 chars). Sends to OpenRouterService with summarization prompt (temperature 0.3, max 256 tokens). Non-streaming — collects all chunks and returns `{ data: { tldr } }`.
+    - Auth + whitelist + 1 credit cost (same restrictions as feed creation).
+  - **Frontend** (React):
+    - Added `generateAiTldr(url)` to `apps/feeds/lib/api.ts`.
+    - Added "AI Generate" ghost button next to TLDR label in creation form. Disabled when no URL entered. Shows "Generating..." while loading. Populates TLDR field on success. Invalidates auth query to update credit display.
+- Fixed Docker container SSL issue:
+  - `node:22-slim` runtime stage was missing `ca-certificates` package, causing `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` on outbound HTTPS fetches.
+  - Added `RUN apt-get update && apt-get install -y ca-certificates` + `ENV NODE_OPTIONS="--use-openssl-ca"` to runtime stage.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Logged in as admin (`irvingdinh@gmail.com`) via Firebase custom token
+- Desktop screenshot (1280x720): Feed page shows "Post a Link" form with "AI Generate" button next to TLDR label
+- End-to-end test: entered `https://react.dev/blog/2024/12/05/react-19` → clicked "AI Generate" → TLDR auto-populated with accurate 2-sentence summary about React 19 features
+- Mobile screenshot (390x844): clean layout, AI Generate button visible and readable
+
+**Files changed:**
+- Created: `api/src/apps/controllers/feeds/ai-tldr.controller.ts`
+- Modified: `api/src/apps/controllers/feeds/index.ts` (registered AiTldrController)
+- Modified: `api/Dockerfile` (added ca-certificates + NODE_OPTIONS to runtime stage)
+- Modified: `ui/src/apps/feeds/lib/api.ts` (added generateAiTldr)
+- Modified: `ui/src/apps/feeds/pages/feeds-page/feeds-page.tsx` (added AI Generate button + handler)
+- Docs: `docs/FEED.md` (updated), `dist/NOTE.md`
 
 ### Session 30: Dynamic Command Palette — user commands in Cmd+K (2026-04-05)
 

@@ -12,6 +12,7 @@ import {
   deleteFeed,
   fetchFeeds,
   fetchOgMetadata,
+  generateAiTldr,
 } from "@/apps/feeds/lib/api";
 import { useAuth } from "@/apps/user/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ export const FeedsPage = () => {
   const [tldr, setTldr] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [isFetchingOg, setIsFetchingOg] = useState(false);
+  const [isGeneratingTldr, setIsGeneratingTldr] = useState(false);
 
   const page = parseInt(searchParams.get("page") ?? "1", 10) || 1;
   const search = searchParams.get("search") ?? "";
@@ -85,6 +87,20 @@ export const FeedsPage = () => {
       // Silently fail — user can fill in manually
     } finally {
       setIsFetchingOg(false);
+    }
+  };
+
+  const handleGenerateTldr = async () => {
+    if (!url.trim()) return;
+    setIsGeneratingTldr(true);
+    try {
+      const res = await generateAiTldr(url);
+      if (res.data.tldr) setTldr(res.data.tldr);
+      queryClient.invalidateQueries({ queryKey: ["auth"] });
+    } catch {
+      // Silently fail — user can write manually
+    } finally {
+      setIsGeneratingTldr(false);
     }
   };
 
@@ -156,7 +172,21 @@ export const FeedsPage = () => {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-muted-foreground text-xs">TLDR</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-muted-foreground text-xs">
+                      TLDR
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground h-auto px-1.5 py-0.5 text-xs"
+                      disabled={!url.trim() || isGeneratingTldr}
+                      onClick={handleGenerateTldr}
+                    >
+                      {isGeneratingTldr ? "Generating..." : "AI Generate"}
+                    </Button>
+                  </div>
                   <Textarea
                     placeholder="A brief summary of the article..."
                     value={tldr}
