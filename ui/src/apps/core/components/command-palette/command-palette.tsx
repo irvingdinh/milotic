@@ -27,17 +27,23 @@ import {
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
+import { fetchAiCommands } from "@/apps/ai/lib/api";
+import { useAuth } from "@/apps/user/components/auth-provider";
 import { cn } from "@/lib/utils";
 
+type ItemGroup = "Apps" | "AI" | "My Commands" | "Tools";
+
 type CommandItem = {
-  icon: typeof Search01Icon;
+  icon?: typeof Search01Icon;
+  emoji?: string;
   label: string;
   description: string;
   path: string;
-  group: "Apps" | "AI" | "Tools";
+  group: ItemGroup;
 };
 
 const ITEMS: CommandItem[] = [
@@ -218,14 +224,14 @@ const ITEMS: CommandItem[] = [
   },
 ];
 
+const GROUP_ORDER: ItemGroup[] = ["Apps", "AI", "My Commands", "Tools"];
+
 function groupItems(items: CommandItem[]) {
   const groups: { label: string; items: CommandItem[] }[] = [];
-  const apps = items.filter((i) => i.group === "Apps");
-  const ai = items.filter((i) => i.group === "AI");
-  const tools = items.filter((i) => i.group === "Tools");
-  if (apps.length > 0) groups.push({ label: "Apps", items: apps });
-  if (ai.length > 0) groups.push({ label: "AI", items: ai });
-  if (tools.length > 0) groups.push({ label: "Tools", items: tools });
+  for (const group of GROUP_ORDER) {
+    const matched = items.filter((i) => i.group === group);
+    if (matched.length > 0) groups.push({ label: group, items: matched });
+  }
   return groups;
 }
 
@@ -239,20 +245,40 @@ export function CommandPalette({
   className?: string;
 }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
+  const { data: commandsData } = useQuery({
+    queryKey: ["ai-commands"],
+    queryFn: fetchAiCommands,
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
+  const allItems = useMemo(() => {
+    if (!commandsData?.data?.length) return ITEMS;
+    const userCommands: CommandItem[] = commandsData.data.map((cmd) => ({
+      emoji: cmd.icon || "⚡",
+      label: cmd.name,
+      description: "Custom AI command",
+      path: `/app/ai/commands/${cmd.id}`,
+      group: "My Commands" as const,
+    }));
+    return [...ITEMS, ...userCommands];
+  }, [commandsData]);
+
   const filtered = useMemo(() => {
-    if (!query.trim()) return ITEMS;
+    if (!query.trim()) return allItems;
     const q = query.toLowerCase();
-    return ITEMS.filter(
+    return allItems.filter(
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q),
     );
-  }, [query]);
+  }, [query, allItems]);
 
   const groups = useMemo(() => groupItems(filtered), [filtered]);
 
@@ -351,7 +377,13 @@ export function CommandPalette({
                   )}
                 >
                   <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
-                    <HugeiconsIcon icon={item.icon} className="size-4" />
+                    {item.emoji ? (
+                      <span className="text-base leading-none">
+                        {item.emoji}
+                      </span>
+                    ) : (
+                      <HugeiconsIcon icon={item.icon!} className="size-4" />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{item.label}</p>
