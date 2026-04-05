@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Seven data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, and the first "generator & converter" utility from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, and Hash Generator.
+Eight data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, one "generator & converter" utility, and the first "lower frequency, high value" tool from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, Hash Generator, and Regex Tester.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
@@ -22,10 +22,11 @@ Seven data transform utilities are live — all three "high frequency" tools, al
 - `src/apps/tools/pages/uuid-generator-page/` — UUID v4 (Web Crypto), UUID v7 (time-based), ULID (Crockford base32). Count selector (1/5/10), per-row copy, Copy All. No input needed — click to generate.
 - `src/apps/tools/pages/diff-page/` — Two-input panels (Original/Modified), unified diff view with line numbers, green/red highlighting for additions/removals, stats summary (+N additions, -N removals), Copy Diff. Uses `diff` npm package (`diffLines`).
 - `src/apps/tools/pages/hash-generator-page/` — Auto-compute SHA-1, SHA-256, SHA-384, SHA-512 on input change. Web Crypto API (`crypto.subtle.digest`), no external deps. Structured result table with per-row copy, Copy All.
+- `src/apps/tools/pages/regex-tester-page/` — Live pattern matching with highlighted preview (`<mark>` elements), capture group extraction with `$N` labels, flag toggles (g/i/m/s). `/pattern/flags` notation display. Native `RegExp`, no external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
-- Lower-frequency tools: Regex Tester, Cron Expression Builder
+- Lower-frequency tools: Cron Expression Builder
 - Generator & converter utilities: QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
@@ -35,10 +36,35 @@ Seven data transform utilities are live — all three "high frequency" tools, al
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Seven UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash). Pick whichever suits the tool's UX.
+- Eight UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex). Pick whichever suits the tool's UX.
 - The `diff` npm package is now a dependency — first external library added specifically for a tool.
 
 ## Sessions
+
+### Session 11: Regex Tester — first lower-frequency high-value utility (2026-04-05)
+
+**Task picked:** "Regex Tester" from IDEA.md — the first "lower frequency, high value" tool, starting the fourth tier after completing all high-frequency, medium-frequency, and the first generator & converter tool.
+
+**What was done:**
+- Built Regex Tester page at `/app/tools/regex` with:
+  - Live pattern matching — results update reactively as user types pattern or test string (no button needed)
+  - Pattern input with `/pattern/flags` visual notation (decorative slash delimiters)
+  - Flag toggles: `g` (global), `i` (case insensitive), `m` (multiline), `s` (dotall) — toggle buttons with active/inactive states
+  - Highlighted preview: full test string with matches wrapped in `<mark>` elements (yellow background, dark mode aware)
+  - Match details: numbered matches (#1, #2, ...) with index positions and capture group extraction ($1, $2, ...)
+  - Match count in toolbar ("N matches" / "No matches")
+  - "Copy Matches" copies all full match texts (newline-separated)
+  - Error handling: invalid regex patterns show inline error message
+  - Safety: infinite loop protection for zero-length matches
+  - Native `RegExp` — no external dependencies
+- Added "Regex Tester" entry to sidebar under Tools section with `SearchAreaIcon`
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/regex-tester-page/regex-tester-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/REGEX_TESTER.md` (new), `docs/UI_ARCHITECTURE.md` (added Regex tool), `dist/NOTE.md`
 
 ### Session 10: Hash Generator — first generator & converter utility (2026-04-05)
 

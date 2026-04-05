@@ -28,6 +28,9 @@ const DiffPage = lazy(() => import("./apps/tools/pages/diff-page"));
 const HashGeneratorPage = lazy(
   () => import("./apps/tools/pages/hash-generator-page"),
 );
+const RegexTesterPage = lazy(
+  () => import("./apps/tools/pages/regex-tester-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -56,6 +59,7 @@ export const Router = () => {
             <Route path="/app/tools/uuid" element={<UuidGeneratorPage />} />
             <Route path="/app/tools/diff" element={<DiffPage />} />
             <Route path="/app/tools/hash" element={<HashGeneratorPage />} />
+            <Route path="/app/tools/regex" element={<RegexTesterPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

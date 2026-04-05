@@ -7,6 +7,7 @@ import {
   Key01Icon,
   Link04Icon,
   Note01Icon,
+  SearchAreaIcon,
   SourceCodeIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -112,6 +113,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/hash">
                   <HugeiconsIcon icon={FingerPrintIcon} className="size-4" />
                   Hash Generator
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/regex">
+                  <HugeiconsIcon icon={SearchAreaIcon} className="size-4" />
+                  Regex Tester
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
