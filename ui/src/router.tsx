@@ -24,6 +24,7 @@ const JwtDecoderPage = lazy(
 const UuidGeneratorPage = lazy(
   () => import("./apps/tools/pages/uuid-generator-page"),
 );
+const DiffPage = lazy(() => import("./apps/tools/pages/diff-page"));
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -50,6 +51,7 @@ export const Router = () => {
             <Route path="/app/tools/epoch" element={<EpochPage />} />
             <Route path="/app/tools/jwt" element={<JwtDecoderPage />} />
             <Route path="/app/tools/uuid" element={<UuidGeneratorPage />} />
+            <Route path="/app/tools/diff" element={<DiffPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

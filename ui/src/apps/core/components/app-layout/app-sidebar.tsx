@@ -2,6 +2,7 @@ import {
   Clock01Icon,
   DiceIcon,
   EnergyIcon,
+  FileDiffIcon,
   Key01Icon,
   Link04Icon,
   Note01Icon,
@@ -94,6 +95,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/uuid">
                   <HugeiconsIcon icon={DiceIcon} className="size-4" />
                   UUID / ULID
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/diff">
+                  <HugeiconsIcon icon={FileDiffIcon} className="size-4" />
+                  Diff
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
