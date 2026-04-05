@@ -2,6 +2,7 @@ import {
   Clock01Icon,
   ColorsIcon,
   DiceIcon,
+  EditIcon,
   EnergyIcon,
   FileDiffIcon,
   FileImageIcon,
@@ -47,6 +48,11 @@ const QUICK_ACCESS = [
     icon: MessageSearch01Icon,
     label: "Ask AI",
     path: "/app/ai/ask",
+  },
+  {
+    icon: EditIcon,
+    label: "Improve",
+    path: "/app/ai/improve-writing",
   },
   {
     icon: SourceCodeIcon,

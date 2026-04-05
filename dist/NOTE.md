@@ -10,13 +10,13 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-AI tools are live. Quick Ask AI is the first, establishing the OpenRouter backend integration. All 16 data transform tools, 3 apps, credits system, and command palette remain operational.
+AI tools expanding. Two AI presets live: Quick Ask and Improve Writing. The frontend API client was refactored with a shared `streamSSE()` helper — adding new AI tools is now trivial (new controller + new page + one-line API export).
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed
-- **1 AI Tool**: Quick Ask AI (streaming, 1 credit/question)
+- **2 AI Tools**: Quick Ask AI, Improve Writing (streaming, 1 credit each)
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **21 destinations** total in command palette + quick access grid (3 groups: Apps, AI, Tools)
+- **22 destinations** total in command palette + quick access grid (3 groups: Apps, AI, Tools)
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
@@ -27,23 +27,54 @@ AI tools are live. Quick Ask AI is the first, establishing the OpenRouter backen
 - Feed app V1 (done, without AI TLDR)
 - Credits system (done)
 - Quick Ask AI (done) — first AI tool
+- AI Improve Writing (done) — second AI preset
 
 **Next candidates (pick one):**
-- More AI presets: "AI Improve Writing", "AI Grammar Check", "AI Translation" — same pattern as Quick Ask but with specialized system prompts. Each is a new controller + page.
+- More AI presets: "AI Grammar Check", "AI Translation" — same pattern as Quick Ask / Improve Writing. Each is a new controller + page.
 - Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
 - User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Deducts credits upfront via `CreditService.consume()`, then streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
+- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`) that calls `streamSSE()` with the endpoint URL and body.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
 - Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
 - Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
-- AI: `apps/ai/` — `lib/api.ts` (streaming fetch), `pages/quick-ask-page/`
+- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports), `pages/quick-ask-page/`, `pages/improve-writing-page/`
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 25: AI Improve Writing — second AI preset (2026-04-05)
+
+**Task picked:** "AI Improve Writing" from IDEA.md — the second AI preset, following the pattern established by Quick Ask. Chosen because it's the most commonly reached-for AI utility (everyone wants to improve their writing), makes the AI section feel real with 2 tools, and is a natural stepping stone toward Grammar Check, Translation, and user-defined AI commands.
+
+**What was done:**
+- Built AI Improve Writing — full-stack feature:
+  - **Backend** (NestJS):
+    - `ImproveWritingController`: `POST /api/apps/ai/improve-writing`. Same pattern as AskController — validates auth, deducts 1 credit, streams OpenRouter response as SSE. Specialized system prompt for writing improvement (fix grammar, improve clarity, enhance flow, keep original meaning/tone/language, return only improved text).
+  - **Frontend** (React):
+    - Refactored `api.ts`: extracted shared `streamSSE()` helper. Both `streamAskAI` and `streamImproveWriting` delegate to it. Future AI tools just need a thin wrapper.
+    - `ImproveWritingPage`: textarea input ("Paste your text here to improve..."), "Improve · 1 credit" button, Stop/Copy/Clear, Cmd+Enter shortcut. Result rendered as plain text with `whitespace-pre-wrap` (not Markdown — the output is the user's improved text, not a formatted response). No `react-markdown` dependency, smaller bundle.
+  - Added "Improve Writing" to sidebar (EditIcon), command palette (22 items total), and welcome page quick access (21 tiles).
+
+**Verification:**
+- Lint and build pass clean
+- API route registered: `POST /api/apps/ai/improve-writing`
+- Welcome page grid: 21 items / 3 cols = 7 perfect rows on mobile
+
+**Files changed:**
+- Created: `api/src/apps/controllers/ai/improve-writing.controller.ts`
+- Created: `ui/src/apps/ai/pages/improve-writing-page/improve-writing-page.tsx`, `index.ts`
+- Modified: `api/src/apps/controllers/ai/index.ts` (added ImproveWritingController)
+- Modified: `ui/src/apps/ai/lib/api.ts` (refactored: shared streamSSE + added streamImproveWriting)
+- Modified: `ui/src/router.tsx` (new route)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (added Improve Writing)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (added Improve Writing)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (added Improve tile)
+- Docs: `docs/AI_IMPROVE_WRITING.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 24: Quick Ask AI — first AI tool with OpenRouter streaming (2026-04-05)
 

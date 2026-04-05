@@ -2,6 +2,7 @@ import {
   Clock01Icon,
   ColorsIcon,
   DiceIcon,
+  EditIcon,
   EnergyIcon,
   FileDiffIcon,
   FileImageIcon,
@@ -86,6 +87,14 @@ export const AppSidebar = () => {
                     className="size-4"
                   />
                   Quick Ask
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/ai/improve-writing">
+                  <HugeiconsIcon icon={EditIcon} className="size-4" />
+                  Improve Writing
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -110,10 +110,11 @@ Curated link blog with TLDRs.
 
 AI-powered tools that require authentication and credits.
 
-- **lib/api.ts** — `streamAskAI` — streaming fetch client for SSE responses.
+- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting` — streaming fetch clients for SSE responses.
 - **pages/quick-ask-page/** — "Quick Ask AI" at `/app/ai/ask`. Textarea input, streaming Markdown response via OpenRouter, 1 credit per question. Supports Cmd+Enter to send, Stop to abort, Copy, Clear.
+- **pages/improve-writing-page/** — "AI Improve Writing" at `/app/ai/improve-writing`. Paste text, get a polished version via streaming. Same interaction pattern as Quick Ask but with a specialized system prompt and plain text output (whitespace-preserved, no Markdown).
 
-AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools.
+AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools. Each tool follows the same backend pattern: controller with `@Res()` for SSE streaming, deducts credits via `CreditService.consume()`, and streams OpenRouter chunks.
 
 ### `apps/tools`
 

@@ -53,6 +53,9 @@ const PlaceholderImagePage = lazy(
   () => import("./apps/tools/pages/placeholder-image-page"),
 );
 const QuickAskPage = lazy(() => import("./apps/ai/pages/quick-ask-page"));
+const ImproveWritingPage = lazy(
+  () => import("./apps/ai/pages/improve-writing-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -98,6 +101,10 @@ export const Router = () => {
               element={<PlaceholderImagePage />}
             />
             <Route path="/app/ai/ask" element={<QuickAskPage />} />
+            <Route
+              path="/app/ai/improve-writing"
+              element={<ImproveWritingPage />}
+            />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

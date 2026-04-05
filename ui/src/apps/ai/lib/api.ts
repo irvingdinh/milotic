@@ -1,19 +1,20 @@
-export async function streamAskAI(
-  question: string,
+async function streamSSE(
+  url: string,
+  body: Record<string, string>,
   onChunk: (content: string) => void,
   onError: (error: string) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const res = await fetch("/api/apps/ai/ask", {
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify(body),
     signal,
   });
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Request failed (${res.status})`);
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Request failed (${res.status})`);
   }
 
   const reader = res.body?.getReader();
@@ -52,4 +53,28 @@ export async function streamAskAI(
   } finally {
     reader.releaseLock();
   }
+}
+
+export function streamAskAI(
+  question: string,
+  onChunk: (content: string) => void,
+  onError: (error: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSSE("/api/apps/ai/ask", { question }, onChunk, onError, signal);
+}
+
+export function streamImproveWriting(
+  text: string,
+  onChunk: (content: string) => void,
+  onError: (error: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSSE(
+    "/api/apps/ai/improve-writing",
+    { text },
+    onChunk,
+    onError,
+    signal,
+  );
 }

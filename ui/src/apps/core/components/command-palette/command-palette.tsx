@@ -2,6 +2,7 @@ import {
   Clock01Icon,
   ColorsIcon,
   DiceIcon,
+  EditIcon,
   EnergyIcon,
   FileDiffIcon,
   FileImageIcon,
@@ -62,6 +63,13 @@ const ITEMS: CommandItem[] = [
     label: "Quick Ask AI",
     description: "Ask anything, get an AI-powered answer",
     path: "/app/ai/ask",
+    group: "AI",
+  },
+  {
+    icon: EditIcon,
+    label: "Improve Writing",
+    description: "Polish and improve your text with AI",
+    path: "/app/ai/improve-writing",
     group: "AI",
   },
   {
