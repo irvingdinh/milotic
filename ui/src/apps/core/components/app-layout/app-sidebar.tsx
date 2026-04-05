@@ -1,6 +1,7 @@
 import {
   Clock01Icon,
   EnergyIcon,
+  Key01Icon,
   Link04Icon,
   Note01Icon,
   SourceCodeIcon,
@@ -76,6 +77,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/epoch">
                   <HugeiconsIcon icon={Clock01Icon} className="size-4" />
                   Epoch Converter
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/jwt">
+                  <HugeiconsIcon icon={Key01Icon} className="size-4" />
+                  JWT Decoder
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

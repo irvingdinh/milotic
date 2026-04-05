@@ -18,6 +18,9 @@ const JsonFormatterPage = lazy(
 );
 const Base64Page = lazy(() => import("./apps/tools/pages/base64-page"));
 const EpochPage = lazy(() => import("./apps/tools/pages/epoch-page"));
+const JwtDecoderPage = lazy(
+  () => import("./apps/tools/pages/jwt-decoder-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -42,6 +45,7 @@ export const Router = () => {
             <Route path="/app/tools/json" element={<JsonFormatterPage />} />
             <Route path="/app/tools/base64" element={<Base64Page />} />
             <Route path="/app/tools/epoch" element={<EpochPage />} />
+            <Route path="/app/tools/jwt" element={<JwtDecoderPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

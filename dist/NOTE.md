@@ -12,16 +12,17 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Three data transform utilities are live — the entire "high frequency" tier from IDEA.md is complete: JSON Formatter, Base64 Encode/Decode, and Epoch Converter. The `apps/tools/` module pattern is proven and repeatable.
+Four data transform utilities are live — the entire "high frequency" tier plus the first "medium frequency" tool from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, and JWT Decoder.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
-- `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy. Uses Input (not Textarea) since timestamps are single-line.
+- `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
+- `src/apps/tools/pages/jwt-decoder-page/` — Auto-decode on paste, expiry status banner (green/red), header JSON, structured payload with per-claim copy and time claim annotations, signature display.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
-- Medium-frequency data transform utilities: JWT Decoder, Diff Tool, UUID/ULID Generator (all stateless, same pattern)
+- Medium-frequency data transform utilities: Diff Tool, UUID/ULID Generator (stateless, same pattern)
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
@@ -30,9 +31,31 @@ Three data transform utilities are live — the entire "high frequency" tier fro
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Three UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch). Pick whichever suits the tool's UX.
+- Four UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT). Pick whichever suits the tool's UX.
 
 ## Sessions
+
+### Session 7: JWT Decoder — first medium-frequency data transform utility (2026-04-05)
+
+**Task picked:** "JWT Decoder" from IDEA.md — the first "medium frequency" data transform utility, starting the second tier after completing all three high-frequency tools.
+
+**What was done:**
+- Built JWT Decoder page at `/app/tools/jwt` with:
+  - Auto-decode on paste/type — no "Decode" button needed, results appear reactively
+  - Expiry status banner: red "Token is expired" or green "Token is valid" with expiry timestamp, derived from `exp` claim
+  - Header section: pretty-printed JSON in a `<pre>` block with Copy button
+  - Payload section: structured claim rows (like Epoch's result table) with per-claim copy buttons. Time claims (`exp`, `iat`, `nbf`, `auth_time`) annotated with human-readable dates + ISO 8601
+  - Signature section: raw base64url string with Copy button
+  - Error handling for malformed tokens (wrong number of parts, invalid base64url, invalid JSON)
+  - Uses `Textarea` for input (JWTs are long strings that need to wrap)
+- Added "JWT Decoder" entry to sidebar under Tools section with `Key01Icon`
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/jwt-decoder-page/jwt-decoder-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/UI_ARCHITECTURE.md` (added JWT tool), `dist/NOTE.md`
 
 ### Session 6: Epoch Converter — third data transform utility (2026-04-05)
 

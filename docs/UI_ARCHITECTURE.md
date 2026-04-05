@@ -101,8 +101,9 @@ Stateless data transform utilities. No API calls, no database — everything run
 - **pages/json-formatter-page/** — JSON format, minify, and validate at `/app/tools/json`.
 - **pages/base64-page/** — Base64 encode/decode with UTF-8 support at `/app/tools/base64`.
 - **pages/epoch-page/** — Unix timestamp / date string converter at `/app/tools/epoch`. Live clock, auto-detect input type (timestamp vs date string), per-row copy buttons.
+- **pages/jwt-decoder-page/** — JWT decoder at `/app/tools/jwt`. Auto-decodes on paste, shows header (pretty-printed JSON), payload (structured claim rows with per-claim copy, time claims annotated with human-readable dates), signature, and expiry status banner (green/red).
 
-Tools are grouped under a "Tools" section in the sidebar. Future tools (JWT decoder, UUID generator, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
+Tools are grouped under a "Tools" section in the sidebar. Future tools (UUID generator, Diff tool, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
 
 ## Adding a New Module
 
