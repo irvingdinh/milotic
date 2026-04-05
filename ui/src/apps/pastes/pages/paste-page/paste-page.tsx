@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router";
 
 import { Container } from "@/apps/core/components/container";
@@ -9,6 +9,7 @@ import {
 } from "@/apps/core/components/page-metadata-provider";
 import { fetchPaste } from "@/apps/pastes/lib/api";
 import { decryptBody } from "@/apps/pastes/lib/crypto";
+import { ShareButton } from "@/components/share-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,11 +38,13 @@ export const PastePage = () => {
 
   const paste = data?.data;
 
-  usePageTitle(paste?.title ?? "Paste");
-  usePageBreadcrumb([
-    { label: "Pastes", href: "/app/pastes" },
-    { label: paste?.title ?? "Paste" },
-  ]);
+  const pasteTitle = paste?.title ?? "Paste";
+  usePageTitle(pasteTitle);
+  const breadcrumbs = useMemo(
+    () => [{ label: "Pastes", href: "/app/pastes" }, { label: pasteTitle }],
+    [pasteTitle],
+  );
+  usePageBreadcrumb(breadcrumbs);
 
   const handleDecrypt = async (e: FormEvent) => {
     e.preventDefault();
@@ -206,9 +209,15 @@ export const PastePage = () => {
               )}
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={handleCopyBody}>
-            {copied ? "Copied!" : "Copy"}
-          </Button>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="outline" size="sm" onClick={handleCopyBody}>
+              {copied ? "Copied!" : "Copy"}
+            </Button>
+            <ShareButton
+              url={shortUrl ?? `${window.location.origin}/app/pastes/${id}`}
+              title={title}
+            />
+          </div>
         </div>
 
         {/* Body */}

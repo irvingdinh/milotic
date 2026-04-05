@@ -11,6 +11,7 @@ import {
 import { createUrl, fetchUrls } from "@/apps/urls/lib/api";
 import { useAuth } from "@/apps/user/components/auth-provider";
 import { analytics } from "@/apps/user/lib/firebase";
+import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -155,9 +156,14 @@ export const UrlsPage = () => {
                           {item.url}
                         </p>
                       </div>
-                      <p className="text-muted-foreground shrink-0 text-xs">
-                        {new Date(item.created_at).toLocaleDateString()}
-                      </p>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <p className="text-muted-foreground text-xs">
+                          {new Date(item.created_at).toLocaleDateString()}
+                        </p>
+                        <ShareButton
+                          url={`${window.location.origin}/r/${item.slug}`}
+                        />
+                      </div>
                     </div>
                   ))}
 

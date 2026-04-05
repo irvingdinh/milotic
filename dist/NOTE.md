@@ -10,10 +10,11 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Zero credits state is now live. Clean message with refill time, proactive button disabling across all AI pages.
+Paste/URL sharing is now live. Share dropdown on paste detail, URL result card, and URL history list. Also fixed a latent re-render loop bug on the paste detail page.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed (with AI TLDR generation)
+- **Sharing**: Share dropdown on paste detail pages and URL cards — Copy link, Share on X, native share (mobile). See `docs/SHARING.md`.
 - **Quick Actions in Command Palette**: "New Paste", "Shorten URL", "Ask AI" as the first group in Cmd+K. Keyword-based search matching — typing "new", "create", "shorten" surfaces relevant actions. See `docs/COMMAND_PALETTE.md`.
 - **Dark Mode**: Light/Dark/System toggle in header + user dropdown. Persists to localStorage. See `docs/DARK_MODE.md`.
 - **Profile Page**: User info (avatar, name, email, member since, credits) + 3 tabbed history sections (Pastes, URLs, AI Commands) with item counts. See `docs/PROFILE.md`.
@@ -46,9 +47,11 @@ Zero credits state is now live. Clean message with refill time, proactive button
 - Profile page (done) — user info + tabbed history
 - Dark mode (done) — light/dark/system toggle
 - Zero credits state (done) — clean message + disabled button at zero balance
+- Paste/URL sharing (done) — share dropdown with copy link, X, native share
 
 **Next candidates (pick one):**
-- Paste/URL detail sharing — copy-to-clipboard and social sharing buttons on detail pages
+- Keyboard shortcuts help page — `/app/shortcuts` showing all available keyboard shortcuts (Cmd+K, Cmd+Enter, etc.)
+- Feed item detail page — dedicated page for each feed item with full TLDR and metadata, instead of just linking out
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Authenticated: deducts credits via `CreditService.consume()`. Anonymous: deducts from session allowance via `AnonymousUsageService.consume()`. Streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
@@ -71,8 +74,42 @@ Zero credits state is now live. Clean message with refill time, proactive button
 - **Profile Page**: Reuses existing API endpoints (`fetchPastes`, `fetchUrls`, `fetchAiCommands`) — no new backend needed. Tab state via `useState<Tab>`. `TabContent` helper renders loading/empty/list states. Tab counts from `meta.total` (paginated) or array length (commands). Accessible from sidebar footer user dropdown.
 - **Zero Credits State**: Proactive UI prevention. `noCredits = !!user && user.credits <= 0` computed once per page. Button disabled + text "No credits". Info message: "Your credits will refill to 100 at midnight UTC." Sidebar footer shows "0 credits · Refills at midnight UTC" when balance is 0. All 5 built-in AI pages + AI command page handle this consistently. No backend changes — frontend checks `user.credits` from auth query.
 - **Dark Mode**: CSS variables in `globals.css` (`:root` for light, `.dark` for dark). `ThemeProvider` in `components/theme-provider.tsx` wraps app in `main.tsx`. `useTheme()` hook returns `{theme, setTheme}`. `ThemeToggle` component (`components/theme-toggle.tsx`) — dropdown button with Light/Dark/System options, icon changes per state. Also available as submenu in authenticated user dropdown. Persistence via `localStorage` key `vite-ui-theme`. System mode listens to `prefers-color-scheme` media query. All components use semantic tokens — zero hardcoded colors.
+- **ShareButton**: Reusable dropdown component at `components/share-button.tsx`. Props: `url` (required), `title` (optional). Options: Copy link (clipboard), Share on X (tweet intent), More... (Web Share API, mobile only). Uses existing `DropdownMenu` primitives.
+- **usePageBreadcrumb gotcha**: Dynamic breadcrumb arrays (where items depend on fetched data) MUST be wrapped in `useMemo`. Creating a new array reference every render causes an infinite re-render loop when dropdowns open. Static breadcrumbs defined outside the component are fine. See comment in `page-metadata-provider.tsx` line 99-100.
 
 ## Sessions
+
+### Session 37: Paste/URL Sharing — share dropdown on detail pages (2026-04-05)
+
+**Task picked:** "Paste/URL detail sharing" from next candidates — copy-to-clipboard and social sharing buttons on detail pages. Chosen because it's the natural next step for a tool meant to be used from a phone: create a paste or shorten a URL, then immediately share it with someone.
+
+**What was done:**
+- Built ShareButton component (`components/share-button.tsx`) — reusable dropdown with 3 options:
+  - **Copy link**: copies URL to clipboard with "Copied!" feedback
+  - **Share on X**: opens `x.com/intent/tweet` with URL + optional title
+  - **More...**: triggers native Web Share API (only shown when `navigator.share` is available — primarily mobile)
+- Integrated ShareButton into 3 locations:
+  - **Paste detail page** (`paste-page.tsx`): next to existing "Copy" (body) button in header. Shares short URL if available, otherwise page URL.
+  - **URL result card** (`url-result-card.tsx`): next to existing "Copy" button. Shares the shortened URL.
+  - **URL history list** (`urls-page.tsx`): each URL in "Your URLs" list gets a Share button next to the date.
+- **Bug fix**: Fixed a latent re-render loop on the paste detail page. `usePageBreadcrumb()` was called with a new array reference every render, causing "Maximum update depth exceeded" when any dropdown opened. Fixed with `useMemo` around the breadcrumb array.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshot (1280x720): paste detail page shows Copy + Share buttons in header
+- Share dropdown screenshot: "Copy link", "Share on X", "More..." menu items visible
+- URL result card screenshot: Copy + Share buttons after shortening a URL
+- Mobile screenshot (390x844): clean layout, buttons fit well
+- Dark mode screenshot: works correctly with semantic tokens
+- Console: 0 errors, 0 warnings (confirmed the re-render fix works)
+
+**Files changed:**
+- Created: `ui/src/components/share-button.tsx` (ShareButton dropdown component)
+- Modified: `ui/src/apps/pastes/pages/paste-page/paste-page.tsx` (added ShareButton + useMemo fix for breadcrumbs)
+- Modified: `ui/src/apps/urls/components/url-result-card.tsx` (added ShareButton)
+- Modified: `ui/src/apps/urls/pages/urls-page/urls-page.tsx` (added ShareButton to URL list items)
+- Docs: `docs/SHARING.md` (new), `dist/NOTE.md`
 
 ### Session 36: Zero Credits State — clean message with refill time (2026-04-05)
 
