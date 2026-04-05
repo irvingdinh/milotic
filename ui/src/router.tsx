@@ -60,6 +60,9 @@ const GrammarCheckPage = lazy(
   () => import("./apps/ai/pages/grammar-check-page"),
 );
 const TranslationPage = lazy(() => import("./apps/ai/pages/translation-page"));
+const SynonymAcronymPage = lazy(
+  () => import("./apps/ai/pages/synonym-acronym-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -114,6 +117,10 @@ export const Router = () => {
               element={<GrammarCheckPage />}
             />
             <Route path="/app/ai/translate" element={<TranslationPage />} />
+            <Route
+              path="/app/ai/synonym-acronym"
+              element={<SynonymAcronymPage />}
+            />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

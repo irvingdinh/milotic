@@ -109,3 +109,18 @@ export function streamTranslation(
     signal,
   );
 }
+
+export function streamSynonymAcronym(
+  text: string,
+  onChunk: (content: string) => void,
+  onError: (error: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSSE(
+    "/api/apps/ai/synonym-acronym",
+    { text },
+    onChunk,
+    onError,
+    signal,
+  );
+}

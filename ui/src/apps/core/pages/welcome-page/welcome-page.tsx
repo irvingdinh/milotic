@@ -1,4 +1,5 @@
 import {
+  BookOpen02Icon,
   Clock01Icon,
   ColorsIcon,
   DiceIcon,
@@ -65,6 +66,11 @@ const QUICK_ACCESS = [
     icon: LanguageSquareIcon,
     label: "Translate",
     path: "/app/ai/translate",
+  },
+  {
+    icon: BookOpen02Icon,
+    label: "Synonym",
+    path: "/app/ai/synonym-acronym",
   },
   {
     icon: SourceCodeIcon,

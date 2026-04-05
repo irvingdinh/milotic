@@ -1,4 +1,5 @@
 import {
+  BookOpen02Icon,
   Clock01Icon,
   ColorsIcon,
   DiceIcon,
@@ -86,6 +87,13 @@ const ITEMS: CommandItem[] = [
     label: "Translation",
     description: "Translate text between languages with AI",
     path: "/app/ai/translate",
+    group: "AI",
+  },
+  {
+    icon: BookOpen02Icon,
+    label: "Synonym / Acronym",
+    description: "Find synonyms or expand acronyms with AI",
+    path: "/app/ai/synonym-acronym",
     group: "AI",
   },
   {

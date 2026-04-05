@@ -1,4 +1,5 @@
 import {
+  BookOpen02Icon,
   Clock01Icon,
   ColorsIcon,
   DiceIcon,
@@ -113,6 +114,14 @@ export const AppSidebar = () => {
                 <Link to="/app/ai/translate">
                   <HugeiconsIcon icon={LanguageSquareIcon} className="size-4" />
                   Translation
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/ai/synonym-acronym">
+                  <HugeiconsIcon icon={BookOpen02Icon} className="size-4" />
+                  Synonym / Acronym
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

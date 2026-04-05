@@ -10,13 +10,13 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-AI section nearly complete — 4/5 built-in presets live. One more preset (Synonym/Acronym) and then the standout feature: user-defined AI commands.
+All 5/5 built-in AI presets are now complete. The next big feature is user-defined AI commands — the standout feature from IDEA.md.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed
-- **4 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation (streaming, 1 credit each)
+- **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each)
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **24 destinations** total in command palette (23 in quick access grid), 3 groups: Apps, AI, Tools
+- **25 destinations** in command palette (24 in quick access grid), 3 groups: Apps, AI, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
@@ -26,29 +26,56 @@ AI section nearly complete — 4/5 built-in presets live. One more preset (Synon
 - Command Palette (done)
 - Feed app V1 (done, without AI TLDR)
 - Credits system (done)
-- Quick Ask AI (done) — first AI tool
-- AI Improve Writing (done) — second AI preset
-- AI Grammar Check (done) — third AI preset
-- AI Translation (done) — fourth AI preset, with language selector
+- All 5 built-in AI presets (5/5): Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym
 
 **Next candidates (pick one):**
-- AI Synonym / Acronym preset — the last built-in preset from IDEA.md (5/5). Same pattern.
-- User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md. Requires: new entity, CRUD controllers, frontend form for creating/editing commands, list page.
+- User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md. Requires: new entity, CRUD controllers, frontend form for creating/editing commands, list page, and a generic "run command" page that loads the system prompt dynamically.
 - Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
+- Anonymous AI allowance — per-session 3-5 free uses without login (IDEA.md spec)
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Deducts credits upfront via `CreditService.consume()`, then streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
-- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`) that calls `streamSSE()` with the endpoint URL and body.
+- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym`) that calls `streamSSE()` with the endpoint URL and body.
 - **Translation** is unique among AI tools: accepts `targetLanguage` in addition to `text`. The `streamTranslation` wrapper passes both fields.
+- **Synonym/Acronym** uses Markdown rendering (like Quick Ask) since its output is structured lists, unlike Grammar Check / Improve Writing which use plain text.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
 - Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
 - Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
-- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports), `pages/quick-ask-page/`, `pages/improve-writing-page/`, `pages/grammar-check-page/`, `pages/translation-page/`
+- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports), `pages/quick-ask-page/`, `pages/improve-writing-page/`, `pages/grammar-check-page/`, `pages/translation-page/`, `pages/synonym-acronym-page/`
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 27: AI Synonym / Acronym — fifth and final built-in AI preset (2026-04-05)
+
+**Task picked:** "AI Synonym / Acronym" from IDEA.md — the last built-in AI preset (5/5). Completes the AI section milestone. All five presets from IDEA.md are now live: Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym.
+
+**What was done:**
+- Built AI Synonym / Acronym — full-stack feature:
+  - **Backend**: `SynonymAcronymController` at `POST /api/apps/ai/synonym-acronym`. System prompt handles both synonyms (5-10 alternatives with usage notes) and acronym expansion (full form + explanation + context). Max input 1000 chars (shorter than other AI tools since input is typically a single word or phrase).
+  - **Frontend**: `SynonymAcronymPage` with textarea input ("Enter a word, phrase, or acronym..."), "Look up · 1 credit" button, streaming result rendered as Markdown (via `react-markdown` + `remark-gfm` — same as Quick Ask, since output is structured lists rather than plain corrected text).
+- Added `streamSynonymAcronym()` to shared API client.
+- Registered in sidebar (BookOpen02Icon), command palette (25 items), welcome page quick access (24 tiles), and router.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshot (1280x720): sidebar shows 5 AI tools, breadcrumb "irv.sh > AI > Synonym / Acronym"
+- Mobile screenshot (390x844): clean layout
+- Welcome page grid: 24 items confirmed via `document.querySelectorAll('.grid a').length`
+
+**Files changed:**
+- Created: `api/src/apps/controllers/ai/synonym-acronym.controller.ts`
+- Created: `ui/src/apps/ai/pages/synonym-acronym-page/synonym-acronym-page.tsx`, `index.ts`
+- Modified: `api/src/apps/controllers/ai/index.ts` (added SynonymAcronymController)
+- Modified: `ui/src/apps/ai/lib/api.ts` (added streamSynonymAcronym)
+- Modified: `ui/src/router.tsx` (new route)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (added Synonym / Acronym)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (added Synonym / Acronym)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (added Synonym tile)
+- Docs: `docs/AI_SYNONYM_ACRONYM.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 26: AI Grammar Check + Translation — third and fourth AI presets (2026-04-05)
 

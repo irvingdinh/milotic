@@ -110,11 +110,12 @@ Curated link blog with TLDRs.
 
 AI-powered tools that require authentication and credits.
 
-- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation` — streaming fetch clients for SSE responses.
+- **lib/api.ts** — Shared `streamSSE()` helper + exported `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`, `streamSynonymAcronym` — streaming fetch clients for SSE responses.
 - **pages/quick-ask-page/** — "Quick Ask AI" at `/app/ai/ask`. Textarea input, streaming Markdown response via OpenRouter, 1 credit per question. Supports Cmd+Enter to send, Stop to abort, Copy, Clear.
 - **pages/improve-writing-page/** — "AI Improve Writing" at `/app/ai/improve-writing`. Paste text, get a polished version via streaming. Same interaction pattern as Quick Ask but with a specialized system prompt and plain text output (whitespace-preserved, no Markdown).
 - **pages/grammar-check-page/** — "AI Grammar Check" at `/app/ai/grammar-check`. Paste text, get grammar/spelling/punctuation errors fixed without restyling. Plain text output.
 - **pages/translation-page/** — "AI Translation" at `/app/ai/translate`. Select target language from 20 options, paste text, get a natural translation. The only AI tool with an additional input control (language selector).
+- **pages/synonym-acronym-page/** — "AI Synonym / Acronym" at `/app/ai/synonym-acronym`. Enter a word, phrase, or acronym — get synonyms, antonyms, related words, or acronym expansions. Markdown-rendered output (structured lists). Completes the 5/5 built-in AI presets.
 
 AI tools are grouped under an "AI" section in the sidebar and command palette, between Apps and Tools. Each tool follows the same backend pattern: controller with `@Res()` for SSE streaming, deducts credits via `CreditService.consume()`, and streams OpenRouter chunks.
 
