@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Ten data transform utilities and the Command Palette are live. The welcome page is no longer a placeholder — it features the command palette as the hero element with a quick access grid below.
+Eleven data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 13 destinations below.
 
 **What's ready:**
 - **Command Palette** — The signature interaction pattern. Two mount points:
@@ -20,7 +20,7 @@ Ten data transform utilities and the Command Palette are live. The welcome page 
   - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 12 destinations
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 13 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -31,16 +31,18 @@ Ten data transform utilities and the Command Palette are live. The welcome page 
 - `src/apps/tools/pages/regex-tester-page/` — Live pattern matching with highlighted preview (`<mark>` elements), capture group extraction with `$N` labels, flag toggles (g/i/m/s). `/pattern/flags` notation display. Native `RegExp`, no external deps.
 - `src/apps/tools/pages/qr-code-page/` — Reactive QR code rendering on input. Size selector (S/M/L = 128/256/512px), Download PNG, Copy Image. Uses `qrcode.react` (`QRCodeCanvas`). Pairs naturally with the URL shortener.
 - `src/apps/tools/pages/cron-page/` — Visual cron builder with 8 presets, 5-field editor (MIN/HOUR/DOM/MON/DOW), human-readable description, next 5 execution times. Bidirectional sync between expression and fields. No external deps.
+- `src/apps/tools/pages/color-converter-page/` — Bidirectional multi-field color converter: HEX, RGB, HSL, OKLCH. Edit any format, all others update live. Color swatch preview with native color picker. OKLab conversion matrices, no external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
+- Generator & converter (3/8): Hash Generator, QR Code Generator, Color Converter
 - Interaction model: Command Palette (done)
 
 **Next candidates (pick one):**
-- Generator & converter utilities: Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
+- Generator & converter utilities: Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
@@ -51,10 +53,36 @@ Ten data transform utilities and the Command Palette are live. The welcome page 
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
 - Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
-- Ten UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron). Pick whichever suits the tool's UX.
+- Eleven UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color). Pick whichever suits the tool's UX.
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool).
 
 ## Sessions
+
+### Session 15: Color Converter — bidirectional multi-format color tool (2026-04-05)
+
+**Task picked:** "Color Converter" from IDEA.md — the third generator & converter utility, and the tool every frontend dev reaches for weekly when working with CSS, Tailwind, or design tokens. Chosen for high practical value and a visually distinct UX pattern (color swatch + bidirectional editing).
+
+**What was done:**
+- Built Color Converter page at `/app/tools/color` with:
+  - Bidirectional multi-field editing: HEX, RGB, HSL, OKLCH — edit any field, all others update live
+  - Color swatch preview (large, clickable) that opens the native color picker
+  - Per-field copy buttons with 2s "Copied" feedback
+  - Copy All copies all 4 formats as labeled lines
+  - Clear resets to black (#000000)
+  - Input validation: invalid values show red border, other fields retain last valid state
+  - Full OKLab color space math: sRGB -> linear sRGB -> OKLab (Bjorn Ottosson's matrices) -> OKLCH (polar)
+  - Flexible input parsing: accepts CSS functional notation (`rgb(...)`, `hsl(...)`, `oklch(...)`) or bare values
+  - No external dependencies — all conversion math is native JS
+- Added "Color Converter" entry to sidebar under Tools with `ColorsIcon`
+- Added to command palette (13 items total: 2 apps + 11 tools) and welcome page quick access (13 tiles)
+- Verified lint and build pass
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/color-converter-page/color-converter-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (new item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (new quick access tile)
+- Docs: `docs/COLOR_CONVERTER.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 14: Command Palette — the signature interaction pattern (2026-04-05)
 

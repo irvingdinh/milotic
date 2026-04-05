@@ -1,5 +1,6 @@
 import {
   Clock01Icon,
+  ColorsIcon,
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
@@ -79,6 +80,11 @@ const QUICK_ACCESS = [
     icon: TimeScheduleIcon,
     label: "Cron",
     path: "/app/tools/cron",
+  },
+  {
+    icon: ColorsIcon,
+    label: "Color",
+    path: "/app/tools/color",
   },
 ];
 

@@ -1,5 +1,6 @@
 import {
   Clock01Icon,
+  ColorsIcon,
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
@@ -139,6 +140,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/cron">
                   <HugeiconsIcon icon={TimeScheduleIcon} className="size-4" />
                   Cron Builder
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/color">
+                  <HugeiconsIcon icon={ColorsIcon} className="size-4" />
+                  Color Converter
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

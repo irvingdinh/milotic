@@ -1,5 +1,6 @@
 import {
   Clock01Icon,
+  ColorsIcon,
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
@@ -110,6 +111,13 @@ const ITEMS: CommandItem[] = [
     label: "Cron Builder",
     description: "Visual cron expression builder",
     path: "/app/tools/cron",
+    group: "Tools",
+  },
+  {
+    icon: ColorsIcon,
+    label: "Color Converter",
+    description: "Convert between HEX, RGB, HSL & OKLCH",
+    path: "/app/tools/color",
     group: "Tools",
   },
 ];
