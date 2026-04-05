@@ -10,7 +10,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Quick actions in command palette are now live. All features working across desktop and mobile.
+Zero credits state is now live. Clean message with refill time, proactive button disabling across all AI pages.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed (with AI TLDR generation)
@@ -25,7 +25,7 @@ Quick actions in command palette are now live. All features working across deskt
 - **Feed AI TLDR**: "AI Generate" button next to TLDR label in Feed creation form. Scrapes page, summarizes via OpenRouter (1 credit). See `docs/FEED.md`.
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
 - **29+ destinations** in command palette (29 built-in + user's custom commands, 25 in quick access grid), 5 groups: Quick Actions, Apps, AI, My Commands, Tools
-- **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
+- **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer. Zero credits state: button disabled + "No credits" + clean refill message. See `docs/CREDITS.md`.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Google OAuth**: Already implemented in frontend (signInWithGoogle + "Continue with Google" button) and backend (accepts any Firebase ID token). Just needs the Google sign-in provider enabled in Firebase Console if not already.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
@@ -45,9 +45,9 @@ Quick actions in command palette are now live. All features working across deskt
 - Google OAuth (done in code) — frontend + backend ready
 - Profile page (done) — user info + tabbed history
 - Dark mode (done) — light/dark/system toggle
+- Zero credits state (done) — clean message + disabled button at zero balance
 
 **Next candidates (pick one):**
-- Zero credits state — clean message with reset time at zero balance
 - Paste/URL detail sharing — copy-to-clipboard and social sharing buttons on detail pages
 
 **Architecture notes:**
@@ -69,9 +69,41 @@ Quick actions in command palette are now live. All features working across deskt
 - **Docker CA certificates**: `api/Dockerfile` runtime stage installs `ca-certificates` and sets `NODE_OPTIONS=--use-openssl-ca`. Required because `node:22-slim` doesn't include system CA certs, and Node.js doesn't use them by default. Without this, outbound HTTPS fetches (like scraping pages for AI TLDR) fail with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`.
 - **Welcome Page Curated Feed**: `useQuery(["feeds", 1, ""])` with 60s stale time. Slices first 6 items from page 1. Uses `extractDomain(url)` helper to show domain names instead of author names. Wider container (`max-w-3xl`) than palette/quick access (`max-w-lg`). Hidden when no items (no empty state — just doesn't render). Loading shows 3 skeleton cards.
 - **Profile Page**: Reuses existing API endpoints (`fetchPastes`, `fetchUrls`, `fetchAiCommands`) — no new backend needed. Tab state via `useState<Tab>`. `TabContent` helper renders loading/empty/list states. Tab counts from `meta.total` (paginated) or array length (commands). Accessible from sidebar footer user dropdown.
+- **Zero Credits State**: Proactive UI prevention. `noCredits = !!user && user.credits <= 0` computed once per page. Button disabled + text "No credits". Info message: "Your credits will refill to 100 at midnight UTC." Sidebar footer shows "0 credits · Refills at midnight UTC" when balance is 0. All 5 built-in AI pages + AI command page handle this consistently. No backend changes — frontend checks `user.credits` from auth query.
 - **Dark Mode**: CSS variables in `globals.css` (`:root` for light, `.dark` for dark). `ThemeProvider` in `components/theme-provider.tsx` wraps app in `main.tsx`. `useTheme()` hook returns `{theme, setTheme}`. `ThemeToggle` component (`components/theme-toggle.tsx`) — dropdown button with Light/Dark/System options, icon changes per state. Also available as submenu in authenticated user dropdown. Persistence via `localStorage` key `vite-ui-theme`. System mode listens to `prefers-color-scheme` media query. All components use semantic tokens — zero hardcoded colors.
 
 ## Sessions
+
+### Session 36: Zero Credits State — clean message with refill time (2026-04-05)
+
+**Task picked:** "Zero credits state" from next candidates — clean message with reset time at zero balance. Chosen because IDEA.md explicitly says "At zero credits: a clean message with the reset time. No upsell, no pressure." Without this, users who hit zero credits saw a raw "Insufficient credits" error after clicking the button — a rough edge on a feature meant to feel crafted.
+
+**What was done:**
+- Built Zero Credits State — frontend-only feature (no backend changes needed):
+  - **Sidebar footer** (`app-sidebar-footer-credits.tsx`): When `credits === 0`, shows "0 credits · Refills at midnight UTC" — the refill hint only appears at zero.
+  - **All 5 built-in AI pages** (quick-ask, improve-writing, grammar-check, translation, synonym-acronym): Added `noCredits` flag (`!!user && user.credits <= 0`). Button disabled + text "No credits". Handler returns early (blocks Cmd+Enter too). Clean info message: "Your credits will refill to 100 at midnight UTC."
+  - **AI command page** (`ai-command-page.tsx`): Same pattern — disabled button + "No credits" + refill message.
+  - **Proactive prevention**: Users never hit the 402 error anymore — the button is disabled before they can click it.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Set test user credits to 0 in database via `UPDATE credits SET balance=0`
+- Desktop screenshot (1280x720): Quick Ask page shows disabled "No credits" button + refill message + sidebar "0 credits · Refills at midnight UTC"
+- Desktop screenshot: Improve Writing page — same pattern confirmed
+- Mobile screenshot (390x844): clean layout, "No credits" button readable
+- Dark mode screenshot: works correctly with semantic tokens
+- Restored test user credits to 100 after verification
+
+**Files changed:**
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar-footer-credits.tsx` (refill hint at 0)
+- Modified: `ui/src/apps/ai/pages/quick-ask-page/quick-ask-page.tsx` (zero credits handling)
+- Modified: `ui/src/apps/ai/pages/improve-writing-page/improve-writing-page.tsx` (zero credits handling)
+- Modified: `ui/src/apps/ai/pages/grammar-check-page/grammar-check-page.tsx` (zero credits handling)
+- Modified: `ui/src/apps/ai/pages/translation-page/translation-page.tsx` (zero credits handling)
+- Modified: `ui/src/apps/ai/pages/synonym-acronym-page/synonym-acronym-page.tsx` (zero credits handling)
+- Modified: `ui/src/apps/ai/pages/ai-command-page/ai-command-page.tsx` (zero credits handling)
+- Docs: `docs/CREDITS.md` (updated with zero credits section), `dist/NOTE.md`
 
 ### Session 35: Quick Actions in Command Palette — action-oriented launcher (2026-04-05)
 

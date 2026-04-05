@@ -40,7 +40,10 @@ export const ImproveWritingPage = () => {
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
+  const noCredits = !!user && user.credits <= 0;
+
   const handleImprove = useCallback(async () => {
+    if (noCredits) return;
     if (!user && remaining <= 0) {
       requestLoginDialog();
       return;
@@ -72,7 +75,15 @@ export const ImproveWritingPage = () => {
       setStreaming(false);
       abortRef.current = null;
     }
-  }, [input, streaming, user, remaining, requestLoginDialog, queryClient]);
+  }, [
+    input,
+    streaming,
+    user,
+    remaining,
+    noCredits,
+    requestLoginDialog,
+    queryClient,
+  ]);
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
@@ -120,12 +131,14 @@ export const ImproveWritingPage = () => {
             {!streaming ? (
               <Button
                 onClick={handleImprove}
-                disabled={!input.trim()}
+                disabled={!input.trim() || noCredits}
                 size="sm"
               >
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
                 {user
-                  ? "Improve \u00b7 1 credit"
+                  ? noCredits
+                    ? "No credits"
+                    : "Improve \u00b7 1 credit"
                   : remaining > 0
                     ? "Improve \u00b7 free"
                     : "Sign in to use"}
@@ -159,6 +172,13 @@ export const ImproveWritingPage = () => {
                 {navigator.platform?.includes("Mac") ? "\u2318" : "Ctrl"}+Enter
               </kbd>{" "}
               to send
+            </p>
+          )}
+
+          {/* Zero credits */}
+          {noCredits && !error && (
+            <p className="text-muted-foreground text-sm">
+              Your credits will refill to 100 at midnight UTC.
             </p>
           )}
 

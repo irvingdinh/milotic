@@ -7,6 +7,9 @@ export const AppSidebarFooterCredits = ({ credits }: { credits: number }) => {
       <HugeiconsIcon icon={EnergyIcon} className="size-3.5" />
       <span>
         {credits.toLocaleString()} credit{credits !== 1 ? "s" : ""}
+        {credits === 0 && (
+          <span className="ml-1 opacity-70">· Refills at midnight UTC</span>
+        )}
       </span>
     </div>
   );

@@ -49,6 +49,20 @@ Refill happens automatically on `getBalance()`:
 
 Admin users (10K initial balance) are NOT exempt from the 100-credit refill cap — this is intentional. Admin credits are set once at creation; daily refill treats them the same as regular users.
 
+## Zero Credits State
+
+When an authenticated user's balance reaches 0, the UI handles it proactively — no failed API calls needed.
+
+**Sidebar footer**: Shows "0 credits · Refills at midnight UTC" (the refill time hint only appears at zero).
+
+**All AI pages** (5 built-in presets + user-defined commands):
+- Button text changes to "No credits" and is disabled
+- A clean info message appears: "Your credits will refill to 100 at midnight UTC."
+- `Cmd+Enter` shortcut is also blocked (handler returns early)
+- The `noCredits` flag is derived from `!!user && user.credits <= 0`
+
+This follows the IDEA.md principle: "At zero credits: a clean message with the reset time. No upsell, no pressure."
+
 ## Integration Points
 
 The `CreditService` is exported from `UsersModule` and available to `AppsModule` controllers. Future AI tool controllers can inject it to check and consume credits before processing requests.

@@ -42,7 +42,10 @@ export const SynonymAcronymPage = () => {
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
+  const noCredits = !!user && user.credits <= 0;
+
   const handleLookup = useCallback(async () => {
+    if (noCredits) return;
     if (!user && remaining <= 0) {
       requestLoginDialog();
       return;
@@ -74,7 +77,15 @@ export const SynonymAcronymPage = () => {
       setStreaming(false);
       abortRef.current = null;
     }
-  }, [input, streaming, user, remaining, requestLoginDialog, queryClient]);
+  }, [
+    input,
+    streaming,
+    user,
+    remaining,
+    noCredits,
+    requestLoginDialog,
+    queryClient,
+  ]);
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
@@ -120,10 +131,16 @@ export const SynonymAcronymPage = () => {
           {/* Actions */}
           <div className="flex items-center gap-2">
             {!streaming ? (
-              <Button onClick={handleLookup} disabled={!input.trim()} size="sm">
+              <Button
+                onClick={handleLookup}
+                disabled={!input.trim() || noCredits}
+                size="sm"
+              >
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
                 {user
-                  ? "Look up \u00b7 1 credit"
+                  ? noCredits
+                    ? "No credits"
+                    : "Look up \u00b7 1 credit"
                   : remaining > 0
                     ? "Look up \u00b7 free"
                     : "Sign in to use"}
@@ -157,6 +174,13 @@ export const SynonymAcronymPage = () => {
                 {navigator.platform?.includes("Mac") ? "\u2318" : "Ctrl"}+Enter
               </kbd>{" "}
               to send
+            </p>
+          )}
+
+          {/* Zero credits */}
+          {noCredits && !error && (
+            <p className="text-muted-foreground text-sm">
+              Your credits will refill to 100 at midnight UTC.
             </p>
           )}
 

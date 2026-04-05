@@ -36,6 +36,7 @@ export const AiCommandPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const noCredits = !!user && user.credits <= 0;
   const queryClient = useQueryClient();
 
   const commandQuery = useQuery({
@@ -89,6 +90,7 @@ export const AiCommandPage = () => {
   });
 
   const handleRun = useCallback(async () => {
+    if (noCredits) return;
     if (!text.trim() || streaming || !id) return;
 
     setResponse("");
@@ -115,7 +117,7 @@ export const AiCommandPage = () => {
       setStreaming(false);
       abortRef.current = null;
     }
-  }, [text, streaming, id, queryClient]);
+  }, [text, streaming, id, noCredits, queryClient]);
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
@@ -304,9 +306,13 @@ export const AiCommandPage = () => {
           {/* Actions */}
           <div className="flex items-center gap-2">
             {!streaming ? (
-              <Button onClick={handleRun} disabled={!text.trim()} size="sm">
+              <Button
+                onClick={handleRun}
+                disabled={!text.trim() || noCredits}
+                size="sm"
+              >
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
-                {"Run \u00b7 1 credit"}
+                {noCredits ? "No credits" : "Run \u00b7 1 credit"}
               </Button>
             ) : (
               <Button onClick={handleStop} variant="outline" size="sm">
@@ -337,6 +343,13 @@ export const AiCommandPage = () => {
                 {navigator.platform?.includes("Mac") ? "\u2318" : "Ctrl"}+Enter
               </kbd>{" "}
               to run
+            </p>
+          )}
+
+          {/* Zero credits */}
+          {noCredits && !error && (
+            <p className="text-muted-foreground text-sm">
+              Your credits will refill to 100 at midnight UTC.
             </p>
           )}
 

@@ -71,7 +71,10 @@ export const TranslationPage = () => {
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
+  const noCredits = !!user && user.credits <= 0;
+
   const handleTranslate = useCallback(async () => {
+    if (noCredits) return;
     if (!user && remaining <= 0) {
       requestLoginDialog();
       return;
@@ -110,6 +113,7 @@ export const TranslationPage = () => {
     streaming,
     user,
     remaining,
+    noCredits,
     requestLoginDialog,
     queryClient,
   ]);
@@ -181,12 +185,14 @@ export const TranslationPage = () => {
             {!streaming ? (
               <Button
                 onClick={handleTranslate}
-                disabled={!input.trim()}
+                disabled={!input.trim() || noCredits}
                 size="sm"
               >
                 <HugeiconsIcon icon={SentIcon} className="size-4" />
                 {user
-                  ? "Translate \u00b7 1 credit"
+                  ? noCredits
+                    ? "No credits"
+                    : "Translate \u00b7 1 credit"
                   : remaining > 0
                     ? "Translate \u00b7 free"
                     : "Sign in to use"}
@@ -220,6 +226,13 @@ export const TranslationPage = () => {
                 {navigator.platform?.includes("Mac") ? "\u2318" : "Ctrl"}+Enter
               </kbd>{" "}
               to send
+            </p>
+          )}
+
+          {/* Zero credits */}
+          {noCredits && !error && (
+            <p className="text-muted-foreground text-sm">
+              Your credits will refill to 100 at midnight UTC.
             </p>
           )}
 
