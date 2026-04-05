@@ -9,6 +9,7 @@ import {
   Link04Icon,
   Note01Icon,
   QrCodeIcon,
+  QuillWrite01Icon,
   Search01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
@@ -118,6 +119,13 @@ const ITEMS: CommandItem[] = [
     label: "Color Converter",
     description: "Convert between HEX, RGB, HSL & OKLCH",
     path: "/app/tools/color",
+    group: "Tools",
+  },
+  {
+    icon: QuillWrite01Icon,
+    label: "Markdown Preview",
+    description: "Live preview for Markdown with GFM support",
+    path: "/app/tools/markdown",
     group: "Tools",
   },
 ];

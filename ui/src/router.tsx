@@ -36,6 +36,9 @@ const CronPage = lazy(() => import("./apps/tools/pages/cron-page"));
 const ColorConverterPage = lazy(
   () => import("./apps/tools/pages/color-converter-page"),
 );
+const MarkdownPreviewPage = lazy(
+  () => import("./apps/tools/pages/markdown-preview-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -68,6 +71,10 @@ export const Router = () => {
             <Route path="/app/tools/qr" element={<QrCodePage />} />
             <Route path="/app/tools/cron" element={<CronPage />} />
             <Route path="/app/tools/color" element={<ColorConverterPage />} />
+            <Route
+              path="/app/tools/markdown"
+              element={<MarkdownPreviewPage />}
+            />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

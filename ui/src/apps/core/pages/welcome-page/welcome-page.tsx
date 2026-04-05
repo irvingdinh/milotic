@@ -9,6 +9,7 @@ import {
   Link04Icon,
   Note01Icon,
   QrCodeIcon,
+  QuillWrite01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
   TimeScheduleIcon,
@@ -85,6 +86,11 @@ const QUICK_ACCESS = [
     icon: ColorsIcon,
     label: "Color",
     path: "/app/tools/color",
+  },
+  {
+    icon: QuillWrite01Icon,
+    label: "Markdown",
+    path: "/app/tools/markdown",
   },
 ];
 

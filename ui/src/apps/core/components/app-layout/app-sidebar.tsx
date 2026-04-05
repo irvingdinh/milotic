@@ -9,6 +9,7 @@ import {
   Link04Icon,
   Note01Icon,
   QrCodeIcon,
+  QuillWrite01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
   TimeScheduleIcon,
@@ -148,6 +149,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/color">
                   <HugeiconsIcon icon={ColorsIcon} className="size-4" />
                   Color Converter
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/markdown">
+                  <HugeiconsIcon icon={QuillWrite01Icon} className="size-4" />
+                  Markdown Preview
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
