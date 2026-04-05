@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Eleven data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 13 destinations below.
+Twelve data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 14 destinations below.
 
 **What's ready:**
 - **Command Palette** — The signature interaction pattern. Two mount points:
@@ -20,7 +20,7 @@ Eleven data transform utilities and the Command Palette are live. The welcome pa
   - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 13 destinations
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 14 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -32,17 +32,18 @@ Eleven data transform utilities and the Command Palette are live. The welcome pa
 - `src/apps/tools/pages/qr-code-page/` — Reactive QR code rendering on input. Size selector (S/M/L = 128/256/512px), Download PNG, Copy Image. Uses `qrcode.react` (`QRCodeCanvas`). Pairs naturally with the URL shortener.
 - `src/apps/tools/pages/cron-page/` — Visual cron builder with 8 presets, 5-field editor (MIN/HOUR/DOM/MON/DOW), human-readable description, next 5 execution times. Bidirectional sync between expression and fields. No external deps.
 - `src/apps/tools/pages/color-converter-page/` — Bidirectional multi-field color converter: HEX, RGB, HSL, OKLCH. Edit any format, all others update live. Color swatch preview with native color picker. OKLab conversion matrices, no external deps.
+- `src/apps/tools/pages/markdown-preview-page/` — Live two-panel markdown editor with rendered preview. GFM support (tables, task lists, strikethrough). Copy Markdown, Copy HTML (via DOM ref innerHTML), Clear. Sample content on load. Uses `react-markdown` + `remark-gfm` + `@tailwindcss/typography`.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
-- Generator & converter (3/8): Hash Generator, QR Code Generator, Color Converter
+- Generator & converter (4/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview
 - Interaction model: Command Palette (done)
 
 **Next candidates (pick one):**
-- Generator & converter utilities: Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
+- Generator & converter utilities: Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
@@ -53,10 +54,39 @@ Eleven data transform utilities and the Command Palette are live. The welcome pa
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
 - Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
-- Eleven UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color). Pick whichever suits the tool's UX.
-- External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool).
+- Twelve UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown). Pick whichever suits the tool's UX.
+- External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
 
 ## Sessions
+
+### Session 16: Markdown Preview — live two-panel editor with GFM support (2026-04-05)
+
+**Task picked:** "Markdown Preview" from IDEA.md — the fourth generator & converter utility, bringing that tier to 4/8. Chosen for high daily utility (every developer previews READMEs, PR descriptions, docs) and a visually distinct UX pattern (live two-panel input/preview).
+
+**What was done:**
+- Built Markdown Preview page at `/app/tools/markdown` with:
+  - Live two-panel layout: markdown input (left/top) and rendered preview (right/bottom)
+  - GitHub Flavored Markdown (GFM) via `remark-gfm` — tables, task lists, strikethrough, autolinks
+  - Tailwind Typography (`prose prose-sm dark:prose-invert`) for proper heading, list, code, table, blockquote styling
+  - Copy Markdown — copies raw markdown source
+  - Copy HTML — copies rendered HTML from preview panel (via DOM ref `innerHTML`)
+  - Clear — resets to empty
+  - Sample markdown content on load showcasing headings, lists, code blocks, tables, and task lists
+  - Responsive: side-by-side on desktop, stacked on mobile (`grid-cols-1 md:grid-cols-2`)
+- Added `react-markdown@10.1.0`, `remark-gfm@4.0.1`, `@tailwindcss/typography@0.5.19` as dependencies
+- Added `@plugin "@tailwindcss/typography"` to `globals.css`
+- Added "Markdown Preview" entry to sidebar with `QuillWrite01Icon`, command palette (14 items total), and welcome page quick access (14 tiles)
+- Verified lint and build pass
+- Deployed to production VM and verified on desktop (1280x720) and mobile (390x844)
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/markdown-preview-page/markdown-preview-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (new item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (new quick access tile)
+- Modified: `ui/src/styles/globals.css` (added `@tailwindcss/typography` plugin)
+- Modified: `ui/package.json`, `ui/bun.lock` (new deps)
+- Docs: `docs/MARKDOWN_PREVIEW.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 15: Color Converter — bidirectional multi-format color tool (2026-04-05)
 
