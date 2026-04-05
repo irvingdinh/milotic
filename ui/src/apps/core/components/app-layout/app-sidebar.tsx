@@ -1,4 +1,5 @@
 import {
+  Clock01Icon,
   EnergyIcon,
   Link04Icon,
   Note01Icon,
@@ -67,6 +68,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/base64">
                   <HugeiconsIcon icon={EnergyIcon} className="size-4" />
                   Base64
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/epoch">
+                  <HugeiconsIcon icon={Clock01Icon} className="size-4" />
+                  Epoch Converter
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
