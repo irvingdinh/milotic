@@ -10,13 +10,13 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-AI tools expanding. Two AI presets live: Quick Ask and Improve Writing. The frontend API client was refactored with a shared `streamSSE()` helper — adding new AI tools is now trivial (new controller + new page + one-line API export).
+AI section nearly complete — 4/5 built-in presets live. One more preset (Synonym/Acronym) and then the standout feature: user-defined AI commands.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed
-- **2 AI Tools**: Quick Ask AI, Improve Writing (streaming, 1 credit each)
+- **4 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation (streaming, 1 credit each)
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **22 destinations** total in command palette + quick access grid (3 groups: Apps, AI, Tools)
+- **24 destinations** total in command palette (23 in quick access grid), 3 groups: Apps, AI, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
@@ -28,24 +28,61 @@ AI tools expanding. Two AI presets live: Quick Ask and Improve Writing. The fron
 - Credits system (done)
 - Quick Ask AI (done) — first AI tool
 - AI Improve Writing (done) — second AI preset
+- AI Grammar Check (done) — third AI preset
+- AI Translation (done) — fourth AI preset, with language selector
 
 **Next candidates (pick one):**
-- More AI presets: "AI Grammar Check", "AI Translation" — same pattern as Quick Ask / Improve Writing. Each is a new controller + page.
+- AI Synonym / Acronym preset — the last built-in preset from IDEA.md (5/5). Same pattern.
+- User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md. Requires: new entity, CRUD controllers, frontend form for creating/editing commands, list page.
 - Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
-- User-defined AI commands — CRUD for custom system prompts, the standout feature from IDEA.md
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Deducts credits upfront via `CreditService.consume()`, then streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
-- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`) that calls `streamSSE()` with the endpoint URL and body.
+- **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper (e.g., `streamAskAI`, `streamImproveWriting`, `streamGrammarCheck`, `streamTranslation`) that calls `streamSSE()` with the endpoint URL and body.
+- **Translation** is unique among AI tools: accepts `targetLanguage` in addition to `text`. The `streamTranslation` wrapper passes both fields.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
 - Auth guard gotcha: `OptionalAuthGuard` is per-controller (`@UseGuards`), NOT global. New authenticated endpoints must include it.
 - Playwright login: generate Firebase custom token on VM → sign in via Client SDK → post ID token to `/api/auth/login`. See `docs/PLAYWRIGHT_LOGIN.md`.
 - Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
-- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports), `pages/quick-ask-page/`, `pages/improve-writing-page/`
+- AI: `apps/ai/` — `lib/api.ts` (shared streamSSE + per-tool exports), `pages/quick-ask-page/`, `pages/improve-writing-page/`, `pages/grammar-check-page/`, `pages/translation-page/`
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 26: AI Grammar Check + Translation — third and fourth AI presets (2026-04-05)
+
+**Task picked:** "AI Grammar Check" and "AI Translation" from IDEA.md — the third and fourth AI presets. Batched as one task because they follow the exact same pattern (new controller + new page + registration). Brings the AI section to 4/5 built-in presets, making it feel substantial.
+
+**What was done:**
+- Built AI Grammar Check — full-stack feature:
+  - **Backend**: `GrammarCheckController` at `POST /api/apps/ai/grammar-check`. System prompt focused narrowly on fixing errors without restyling (vs Improve Writing which actively polishes).
+  - **Frontend**: `GrammarCheckPage` with textarea input, "Check · 1 credit" button, streaming result labeled "Corrected".
+- Built AI Translation — full-stack feature:
+  - **Backend**: `TranslationController` at `POST /api/apps/ai/translate`. DTO includes `targetLanguage` field. System prompt instructs natural, fluent translation.
+  - **Frontend**: `TranslationPage` with language selector (20 languages), textarea input, "Translate · 1 credit" button, streaming result labeled "Translated". The only AI tool with an additional input control.
+- Added `streamGrammarCheck()` and `streamTranslation()` to shared API client.
+- Registered both in sidebar (TextCheckIcon, LanguageSquareIcon), command palette (24 items), welcome page quick access (23 tiles), and router.
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshots (1280x720): both pages show correct breadcrumbs, sidebar with 4 AI tools
+- Mobile screenshots (390x844): clean layout, language selector renders well on Translation page
+- Welcome page grid: 23 items visible, Grammar and Translate tiles present
+
+**Files changed:**
+- Created: `api/src/apps/controllers/ai/grammar-check.controller.ts`
+- Created: `api/src/apps/controllers/ai/translation.controller.ts`
+- Created: `ui/src/apps/ai/pages/grammar-check-page/grammar-check-page.tsx`, `index.ts`
+- Created: `ui/src/apps/ai/pages/translation-page/translation-page.tsx`, `index.ts`
+- Modified: `api/src/apps/controllers/ai/index.ts` (added both controllers)
+- Modified: `ui/src/apps/ai/lib/api.ts` (added streamGrammarCheck, streamTranslation)
+- Modified: `ui/src/router.tsx` (2 new routes)
+- Modified: `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (2 new sidebar items)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (2 new items)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (2 new tiles)
+- Docs: `docs/AI_GRAMMAR_CHECK.md` (new), `docs/AI_TRANSLATION.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 25: AI Improve Writing — second AI preset (2026-04-05)
 
