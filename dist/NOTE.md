@@ -12,17 +12,47 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-The UI restructure is complete and deployed. The codebase now follows a modular architecture under `src/apps/`:
-- `src/apps/core/` — shared layout (app-layout), container, page-metadata-provider, PaginationMeta type
-- `src/apps/user/` — auth-provider, auth-guard, firebase, user API/types, profile page
-- `src/apps/pastes/` — pastes API/types/crypto, pages, components
-- `src/apps/urls/` — urls API/types, pages, components
+The first data transform utility (JSON Formatter) is live. The `apps/tools/` module is established under the modular architecture. The sidebar now has a "Tools" section.
 
-Top-level `src/` is reserved for 3rd party: `components/ui/` (shadcn), `components/theme-provider.tsx`, `lib/utils.ts` (cn), `hooks/use-mobile.ts`, router, main.
+**What's ready:**
+- `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Client-side only, no API.
+- Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
-The remaining Human Steering items are: playwright login automation (still blocked) and mobile UX audit. The big next features from IDEA.md are: command palette (the signature interaction pattern — not started), credits system, and AI tools. Data transform utilities (JSON formatter, Base64, etc.) are also good candidates as they're stateless and easy to add.
+**Next candidates (pick one):**
+- More data transform utilities: Base64 Encode/Decode, Epoch/Timestamp Converter, JWT Decoder (all stateless, same pattern as JSON Formatter)
+- Command palette (the signature interaction pattern — complex, high impact)
+- Playwright login automation (Human Steering item — unblocking testing)
+- Credits system / AI tools (requires backend work)
+
+**Architecture notes:**
+- Tools module has no `lib/` directory — each tool is a self-contained page component
+- All tools are stateless, no auth required
+- Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
 
 ## Sessions
+
+### Session 4: JSON Formatter — first data transform utility (2026-04-05)
+
+**Task picked:** "JSON Formatter / Validator" from IDEA.md (high-frequency data transform utility)
+
+**What was done:**
+- Created `ui/src/apps/tools/` module — the home for all stateless data transform utilities
+- Built JSON Formatter page at `/app/tools/json` with:
+  - Format (pretty-print with 2-space indentation)
+  - Minify (single-line compact JSON)
+  - Copy to clipboard (with 2s "Copied" feedback)
+  - Clear (resets to empty state)
+  - Real-time validation indicator (green "Valid JSON" / red error with position)
+  - Monospace textarea with `text-base md:text-sm` (iOS zoom prevention)
+- Added "Tools" section to sidebar with `SidebarGroupLabel` — separates tools from apps
+- Added breadcrumb: irv.sh > Tools > JSON Formatter
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/json-formatter-page/json-formatter-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (Tools group)
+- Docs: `docs/UI_ARCHITECTURE.md` (added tools module), `dist/NOTE.md`
 
 ### Session 3: UI restructure to modular development (2026-04-05)
 

@@ -19,7 +19,8 @@ ui/src/
 │   ├── core/            # Shared app infrastructure
 │   ├── user/            # Authentication & user management
 │   ├── pastes/          # Pastes feature
-│   └── urls/            # URL shortener feature
+│   ├── urls/            # URL shortener feature
+│   └── tools/           # Data transform utilities
 ├── main.tsx             # App entry point
 └── router.tsx           # Route definitions
 ```
@@ -92,6 +93,14 @@ URL shortener.
 - **components/url-result-card.tsx** — Short URL display with copy button.
 - **pages/urls-page/** — Shorten + list URLs at `/app/urls`.
 - **pages/url-page/** — Redirect page at `/r/:slug`.
+
+### `apps/tools`
+
+Stateless data transform utilities. No API calls, no database — everything runs client-side.
+
+- **pages/json-formatter-page/** — JSON format, minify, and validate at `/app/tools/json`.
+
+Tools are grouped under a "Tools" section in the sidebar. Future tools (Base64, Epoch converter, JWT decoder, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
 
 ## Adding a New Module
 

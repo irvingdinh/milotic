@@ -13,6 +13,9 @@ const PastePage = lazy(() => import("./apps/pastes/pages/paste-page"));
 const PastesPage = lazy(() => import("./apps/pastes/pages/pastes-page"));
 const UrlPage = lazy(() => import("./apps/urls/pages/url-page"));
 const UrlsPage = lazy(() => import("./apps/urls/pages/urls-page"));
+const JsonFormatterPage = lazy(
+  () => import("./apps/tools/pages/json-formatter-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -34,6 +37,7 @@ export const Router = () => {
             <Route path="/app/pastes" element={<PastesPage />} />
             <Route path="/app/pastes/:id" element={<PastePage />} />
             <Route path="/app/urls" element={<UrlsPage />} />
+            <Route path="/app/tools/json" element={<JsonFormatterPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />
