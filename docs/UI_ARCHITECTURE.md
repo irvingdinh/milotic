@@ -107,8 +107,9 @@ Stateless data transform utilities. No API calls, no database — everything run
 - **pages/hash-generator-page/** — Hash generator at `/app/tools/hash`. Auto-computes SHA-1, SHA-256, SHA-384, and SHA-512 hashes reactively on input change. Uses Web Crypto API (`crypto.subtle.digest`), no external dependencies. Structured result table with per-row copy, Copy All.
 - **pages/regex-tester-page/** — Regex tester at `/app/tools/regex`. Live pattern matching with highlighted preview, capture group extraction, and flag toggles (g/i/m/s). Native `RegExp`, no external dependencies.
 - **pages/qr-code-page/** — QR code generator at `/app/tools/qr`. Reactive rendering on input change, size selector (S/M/L = 128/256/512px), Download PNG and Copy Image. Uses `qrcode.react` (`QRCodeCanvas`).
+- **pages/cron-page/** — Cron expression builder at `/app/tools/cron`. Visual 5-field editor (minute/hour/DOM/month/DOW) with preset shortcuts, human-readable schedule description, and next 5 execution time preview. Bidirectional sync between expression input and field editors. No external dependencies.
 
-Tools are grouped under a "Tools" section in the sidebar. Future tools (Cron builder, Color Converter, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
+Tools are grouped under a "Tools" section in the sidebar. Future tools (Color Converter, Markdown Preview, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
 
 ## Adding a New Module
 

@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Nine data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, two "generator & converter" utilities, and one "lower frequency, high value" tool from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, Hash Generator, Regex Tester, and QR Code Generator.
+Ten data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, two "generator & converter" utilities, and both "lower frequency, high value" tools from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, Hash Generator, Regex Tester, QR Code Generator, and Cron Expression Builder.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
@@ -24,23 +24,55 @@ Nine data transform utilities are live — all three "high frequency" tools, all
 - `src/apps/tools/pages/hash-generator-page/` — Auto-compute SHA-1, SHA-256, SHA-384, SHA-512 on input change. Web Crypto API (`crypto.subtle.digest`), no external deps. Structured result table with per-row copy, Copy All.
 - `src/apps/tools/pages/regex-tester-page/` — Live pattern matching with highlighted preview (`<mark>` elements), capture group extraction with `$N` labels, flag toggles (g/i/m/s). `/pattern/flags` notation display. Native `RegExp`, no external deps.
 - `src/apps/tools/pages/qr-code-page/` — Reactive QR code rendering on input. Size selector (S/M/L = 128/256/512px), Download PNG, Copy Image. Uses `qrcode.react` (`QRCodeCanvas`). Pairs naturally with the URL shortener.
+- `src/apps/tools/pages/cron-page/` — Visual cron builder with 8 presets, 5-field editor (MIN/HOUR/DOM/MON/DOW), human-readable description, next 5 execution times. Bidirectional sync between expression and fields. No external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
+**Completed tiers from IDEA.md:**
+- High frequency (3/3): JSON Formatter, Base64, Epoch Converter
+- Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
+- Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
+
 **Next candidates (pick one):**
-- Lower-frequency tools: Cron Expression Builder
-- Generator & converter utilities: Color Converter, Markdown Preview, Lorem Ipsum Generator
+- Generator & converter utilities: Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
+- Feed app (curated link blog with TLDR)
 
 **Architecture notes:**
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Nine UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code). Pick whichever suits the tool's UX.
+- Ten UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron). Pick whichever suits the tool's UX.
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool).
 
 ## Sessions
+
+### Session 13: Cron Expression Builder — completing the lower-frequency tier (2026-04-05)
+
+**Task picked:** "Cron Expression Builder" from IDEA.md — the last "lower frequency, high value" tool, completing that entire tier. Chosen to close out the lower-frequency tier before moving to higher-impact features like the command palette.
+
+**What was done:**
+- Built Cron Expression Builder page at `/app/tools/cron` with:
+  - 8 preset shortcuts: Every minute, Every 15 min, Hourly, Daily midnight, Weekdays 9 AM, Every Monday, Every 6 hours, 1st of month
+  - Expression input (single source of truth) — editable, bidirectionally synced with field editor
+  - Visual 5-field editor: Minute, Hour, Day of Month, Month, Day of Week — individual inputs with validation (red border on invalid)
+  - Field labels: full names on desktop (Minute, Hour, etc.), short names on mobile (MIN, HOUR, etc.)
+  - Human-readable description: natural language like "At 9:00 AM, Monday through Friday" — updates reactively
+  - Next 5 execution times: computed via brute-force minute iteration (max 1 year scan)
+  - Copy Expression with 2s feedback, Clear resets to `* * * * *`
+  - Syntax helper text explaining `*`, `*/N`, `N-M`, `N,M`
+  - Full cron field syntax: specific values, ranges, steps, lists, and combinations
+  - No external dependencies — all parsing, description, and next-execution logic is native JS
+- Added "Cron Builder" entry to sidebar under Tools section with `TimeScheduleIcon`
+- Fixed a description bug: `parseInt("1-5", 10)` returns `1`, causing range expressions to be described as single values. Fixed by checking for compound syntax (`-`, `,`, `*/`) before falling through to simple number parsing in month and DOW sections.
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/cron-page/cron-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/CRON_BUILDER.md` (new), `docs/UI_ARCHITECTURE.md` (added Cron tool), `dist/NOTE.md`
 
 ### Session 12: QR Code Generator — second generator & converter utility (2026-04-05)
 

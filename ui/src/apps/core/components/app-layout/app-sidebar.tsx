@@ -10,6 +10,7 @@ import {
   QrCodeIcon,
   SearchAreaIcon,
   SourceCodeIcon,
+  TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "react-router";
@@ -130,6 +131,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/qr">
                   <HugeiconsIcon icon={QrCodeIcon} className="size-4" />
                   QR Code
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/cron">
+                  <HugeiconsIcon icon={TimeScheduleIcon} className="size-4" />
+                  Cron Builder
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
