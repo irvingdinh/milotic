@@ -114,8 +114,9 @@ Stateless data transform utilities. No API calls, no database — everything run
 - **pages/lorem-ipsum-page/** — Lorem Ipsum generator at `/app/tools/lorem`. Mode selector (Paragraphs/Sentences/Words) with appropriate count presets. "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. ~190-word Latin vocabulary pool. No external dependencies.
 - **pages/image-compressor-page/** — Image compressor/converter at `/app/tools/image`. Drag-and-drop or file picker input, format selector (PNG/JPEG/WebP), quality presets (Low/Medium/High/Max), side-by-side before/after preview with checkerboard background, file size comparison with savings percentage, Download and Copy Image. All client-side via Canvas API, no external dependencies.
 - **pages/svg-previewer-page/** — SVG previewer/optimizer at `/app/tools/svg`. Two-panel layout: SVG markup input (left) and live rendered preview (right) with checkerboard background. Basic optimization (strip comments, metadata, whitespace). Stats bar with original/optimized size and savings. Copy SVG, Copy Optimized, Download, Clear. Security: sanitizes SVG (strips scripts, event handlers, javascript: URLs) before rendering. No external dependencies.
+- **pages/placeholder-image-page/** — Placeholder image generator at `/app/tools/placeholder`. Solid color or linear gradient mode, 6 size presets (100x100 to 1920x1080) plus custom dimensions up to 4096px, dual color pickers, gradient direction (horizontal/vertical/diagonal), optional text label with auto-contrast detection (sRGB luminance). Live canvas preview, Download PNG, Copy Image. All client-side via Canvas API, no external dependencies.
 
-Tools are grouped under a "Tools" section in the sidebar. Future tools (Placeholder Image Generator, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
+Tools are grouped under a "Tools" section in the sidebar. All planned tools are now implemented. New tools follow the same pattern: a page component under `pages/` with no `lib/` needed.
 
 ## Adding a New Module
 

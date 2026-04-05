@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Fifteen data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 17 destinations below.
+All sixteen data transform/generator/converter utilities and the Command Palette are live. Every planned tool from IDEA.md is now implemented. The welcome page features the command palette as the hero element with a quick access grid of all 18 destinations below.
 
 **What's ready:**
 - **Command Palette** — The signature interaction pattern. Two mount points:
@@ -20,7 +20,7 @@ Fifteen data transform utilities and the Command Palette are live. The welcome p
   - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** ��� Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 17 destinations
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 18 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -36,17 +36,19 @@ Fifteen data transform utilities and the Command Palette are live. The welcome p
 - `src/apps/tools/pages/lorem-ipsum-page/` — Placeholder text generator. Mode selector (Paragraphs/Sentences/Words), configurable count, "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. No external deps.
 - `src/apps/tools/pages/image-compressor-page/` — Image compressor/converter. Drag-and-drop or file picker input, format selector (PNG/JPEG/WebP), quality presets (Low/Medium/High/Max), side-by-side before/after preview with checkerboard background, file size comparison with savings percentage. Download and Copy Image. Canvas API, no external deps.
 - `src/apps/tools/pages/svg-previewer-page/` — SVG previewer/optimizer. Two-panel layout: SVG markup input + live rendered preview with checkerboard background. Basic optimization (strip comments, metadata, whitespace). Stats bar with original/optimized size and savings, viewBox and dimensions. Copy SVG, Copy Optimized, Download, Clear. Security: sanitizes SVG (strips scripts, event handlers, javascript: URLs). No external deps.
+- `src/apps/tools/pages/placeholder-image-page/` — Placeholder image generator. Solid color or gradient mode, 6 size presets + custom (up to 4096px), dual color pickers, gradient direction (horizontal/vertical/diagonal), optional text label with auto-contrast (sRGB luminance). Live canvas preview, Download PNG, Copy Image. Canvas API, no external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
-- Generator & converter (7/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer
+- Generator & converter (8/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
 - Interaction model: Command Palette (done)
 
+**All data transform and generator/converter tools from IDEA.md are now complete.**
+
 **Next candidates (pick one):**
-- Generator & converter utilities: Placeholder Image Generator (last one — completes the tier 8/8)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
@@ -57,10 +59,43 @@ Fifteen data transform utilities and the Command Palette are live. The welcome p
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
 - Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
-- Fourteen UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown), drag-and-drop file input with side-by-side before/after preview (Image Compressor), two-panel input/preview with optimization stats (SVG Previewer). Pick whichever suits the tool's UX.
+- Fifteen UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown), drag-and-drop file input with side-by-side before/after preview (Image Compressor), two-panel input/preview with optimization stats (SVG Previewer), configure-and-preview generator with live canvas (Placeholder Image). Pick whichever suits the tool's UX.
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
 
 ## Sessions
+
+### Session 20: Placeholder Image Generator — completing the generator & converter tier (2026-04-05)
+
+**Task picked:** "Placeholder Image Generator" from IDEA.md — the last generator & converter utility, completing the tier at 8/8. All planned data transform and generator/converter tools from IDEA.md are now implemented. Chosen because it closes out the entire utility tier cleanly before moving to bigger features (credits system, AI tools, feed app).
+
+**What was done:**
+- Built Placeholder Image Generator page at `/app/tools/placeholder` with:
+  - Two modes: Solid color and Linear gradient
+  - 6 size presets: 100x100, 200x200, 400x300, 800x600, 1200x630 (OG image), 1920x1080 (Full HD)
+  - Custom size inputs with 1-4096px range
+  - Dual color pickers: native `<input type="color">` + hex text input for precision
+  - Gradient direction: Horizontal, Vertical, Diagonal
+  - Optional text label: defaults to dimensions (e.g. "800x600"), customizable, toggleable
+  - Auto-contrast text color: sRGB relative luminance calculation picks white or dark text
+  - Live canvas preview: updates reactively on every setting change (no generate button)
+  - Stats bar: size, mode, format info
+  - Download PNG: saves as `placeholder-{W}x{H}.png`
+  - Copy Image: clipboard via `ClipboardItem` + `toBlob`
+  - Clear: resets to defaults (indigo #6366f1, 800x600)
+  - Checkerboard transparency background on preview area
+  - `pixelated` image rendering for small sizes (<=200px)
+  - Responsive: all controls stack naturally on mobile
+  - No external dependencies — all rendering via Canvas 2D API
+- Added "Placeholder Image" entry to sidebar with `Image02Icon`, command palette (18 items total), and welcome page quick access (18 tiles)
+- Verified lint and build pass
+- Deployed to production VM and verified on desktop (1280x720) and mobile (390x844)
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/placeholder-image-page/placeholder-image-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (new item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (new quick access tile)
+- Docs: `docs/PLACEHOLDER_IMAGE.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 19: SVG Previewer — preview and optimize SVG markup (2026-04-05)
 
