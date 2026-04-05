@@ -3,6 +3,7 @@ import {
   DiceIcon,
   EnergyIcon,
   FileDiffIcon,
+  FingerPrintIcon,
   Key01Icon,
   Link04Icon,
   Note01Icon,
@@ -103,6 +104,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/diff">
                   <HugeiconsIcon icon={FileDiffIcon} className="size-4" />
                   Diff
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/hash">
+                  <HugeiconsIcon icon={FingerPrintIcon} className="size-4" />
+                  Hash Generator
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

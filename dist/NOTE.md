@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Six data transform utilities are live — all three "high frequency" tools plus all three "medium frequency" tools from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, and Diff Tool. The medium-frequency tier is now complete.
+Seven data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, and the first "generator & converter" utility from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, and Hash Generator.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
@@ -21,11 +21,12 @@ Six data transform utilities are live — all three "high frequency" tools plus 
 - `src/apps/tools/pages/jwt-decoder-page/` — Auto-decode on paste, expiry status banner (green/red), header JSON, structured payload with per-claim copy and time claim annotations, signature display.
 - `src/apps/tools/pages/uuid-generator-page/` — UUID v4 (Web Crypto), UUID v7 (time-based), ULID (Crockford base32). Count selector (1/5/10), per-row copy, Copy All. No input needed — click to generate.
 - `src/apps/tools/pages/diff-page/` — Two-input panels (Original/Modified), unified diff view with line numbers, green/red highlighting for additions/removals, stats summary (+N additions, -N removals), Copy Diff. Uses `diff` npm package (`diffLines`).
+- `src/apps/tools/pages/hash-generator-page/` — Auto-compute SHA-1, SHA-256, SHA-384, SHA-512 on input change. Web Crypto API (`crypto.subtle.digest`), no external deps. Structured result table with per-row copy, Copy All.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
 - Lower-frequency tools: Regex Tester, Cron Expression Builder
-- Generator & converter utilities: QR Code Generator, Color Converter, Hash Generator
+- Generator & converter utilities: QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
@@ -34,10 +35,33 @@ Six data transform utilities are live — all three "high frequency" tools plus 
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Six UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff). Pick whichever suits the tool's UX.
+- Seven UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash). Pick whichever suits the tool's UX.
 - The `diff` npm package is now a dependency — first external library added specifically for a tool.
 
 ## Sessions
+
+### Session 10: Hash Generator — first generator & converter utility (2026-04-05)
+
+**Task picked:** "Hash Generator" from IDEA.md — the first "generator & converter" utility, starting the third tier after completing all high-frequency and medium-frequency tools.
+
+**What was done:**
+- Built Hash Generator page at `/app/tools/hash` with:
+  - Auto-compute hashes reactively on input change (no button needed, like JWT decoder's pattern)
+  - Four algorithms: SHA-1, SHA-256, SHA-384, SHA-512
+  - Uses Web Crypto API (`crypto.subtle.digest`) — no external dependencies
+  - Structured result table with algorithm labels and hex output
+  - Per-row copy buttons with 2s "Copied" feedback
+  - "Copy All" button copies all hashes in `ALGORITHM: hex` format
+  - "Clear" button resets input and results
+  - Textarea input with monospace font and `text-base md:text-sm` (iOS zoom prevention)
+- Added "Hash Generator" entry to sidebar under Tools section with `FingerPrintIcon`
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/hash-generator-page/hash-generator-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/UI_ARCHITECTURE.md` (added Hash tool), `dist/NOTE.md`
 
 ### Session 9: Diff Tool — last medium-frequency data transform utility (2026-04-05)
 
