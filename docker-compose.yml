@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ./api
+      provenance: false
+    ports:
+      - "35010:35010"
+    env_file:
+      - ./api/.env
+    environment:
+      - HOST=0.0.0.0
+      - DATA_DIR=/data
+    volumes:
+      - /home/ubuntu/.milotic:/data
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ./ui
+      provenance: false
+    ports:
+      - "35000:80"
+    restart: unless-stopped

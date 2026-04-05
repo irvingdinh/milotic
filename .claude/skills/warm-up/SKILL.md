@@ -16,6 +16,7 @@ Execute in order. Maximize parallelism where noted.
 These go into YOUR context directly — you need them for all downstream work:
 
 1. Following the instruction of the `./CLAUDE.md`, `./api/CLAUDE.md` and `./ui/CLAUDE.md` to read and load everything.
+2. Read the docs/IDEA.md to capture the context of this project and also its mental model.
 
 ### Step 2 — Explore the codebase (parallel subagents)
 
