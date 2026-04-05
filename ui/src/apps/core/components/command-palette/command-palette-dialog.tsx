@@ -13,8 +13,13 @@ export function CommandPaletteDialog() {
         setOpen((prev) => !prev);
       }
     };
+    const openHandler = () => setOpen(true);
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    document.addEventListener("open-command-palette", openHandler);
+    return () => {
+      document.removeEventListener("keydown", handler);
+      document.removeEventListener("open-command-palette", openHandler);
+    };
   }, []);
 
   const handleNavigate = useCallback(() => {

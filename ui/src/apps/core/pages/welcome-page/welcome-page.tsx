@@ -134,7 +134,7 @@ export const WelcomePage = () => {
         <div className="mt-6 w-full max-w-lg">
           <CommandPalette className="bg-popover ring-border rounded-2xl p-3 shadow-sm ring-1" />
 
-          <p className="text-muted-foreground mt-3 text-center text-xs">
+          <p className="text-muted-foreground mt-3 hidden text-center text-xs md:block">
             Use{" "}
             <Kbd>
               <span className="text-xs">&#8984;</span>K
@@ -148,7 +148,7 @@ export const WelcomePage = () => {
           <p className="text-muted-foreground mb-3 text-xs font-medium">
             Quick Access
           </p>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {QUICK_ACCESS.map((item) => (
               <Link
                 key={item.path}

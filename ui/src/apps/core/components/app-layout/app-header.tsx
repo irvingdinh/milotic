@@ -1,3 +1,5 @@
+import { Search01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Fragment } from "react";
 import { Link } from "react-router";
 
@@ -10,6 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { Separator } from "@/components/ui/separator.tsx";
 import { SidebarTrigger } from "@/components/ui/sidebar.tsx";
 
@@ -17,7 +20,7 @@ export const AppHeader = () => {
   const { breadcrumbItems } = usePageMetadata();
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-2">
       <div className="flex items-center gap-2 px-4">
         <SidebarTrigger className="-ml-1" />
 
@@ -69,6 +72,18 @@ export const AppHeader = () => {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="mr-4 md:hidden"
+        onClick={() =>
+          document.dispatchEvent(new Event("open-command-palette"))
+        }
+      >
+        <HugeiconsIcon icon={Search01Icon} className="size-4" />
+        <span className="sr-only">Search</span>
+      </Button>
     </header>
   );
 };

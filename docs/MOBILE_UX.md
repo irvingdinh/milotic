@@ -33,6 +33,44 @@ When overriding font size on a page (e.g., `className="font-mono text-sm"` on a 
 <Textarea className="font-mono text-base md:text-sm" />
 ```
 
+## Command Palette on Mobile
+
+On desktop, the command palette is accessible via `Cmd+K` / `Ctrl+K` from any page. On mobile, there's no keyboard shortcut available.
+
+### The Pattern
+
+A search icon button is rendered in the `AppHeader`, visible only on mobile (`md:hidden`). Tapping it dispatches a custom `open-command-palette` DOM event, which the `CommandPaletteDialog` listens for.
+
+```tsx
+// AppHeader — mobile search trigger
+<Button variant="ghost" size="icon" className="mr-4 md:hidden"
+  onClick={() => document.dispatchEvent(new Event("open-command-palette"))}>
+  <SearchIcon />
+</Button>
+
+// CommandPaletteDialog — listens for the event
+useEffect(() => {
+  const openHandler = () => setOpen(true);
+  document.addEventListener("open-command-palette", openHandler);
+  return () => document.removeEventListener("open-command-palette", openHandler);
+}, []);
+```
+
+### Desktop-Only Hints
+
+The `Cmd+K` keyboard hint on the welcome page is hidden on mobile with `hidden md:block`. Mobile users discover the palette through the header search icon or the inline palette on the welcome page.
+
+## Responsive Grid Layouts
+
+### Quick Access Grid
+
+The welcome page quick access grid uses `grid-cols-3 sm:grid-cols-6`:
+
+- **Mobile (< 640px)**: 3 columns — with 18 items, this yields 6 perfect rows with no orphans. Provides adequate tap target size.
+- **Desktop (>= 640px)**: 6 columns — compact 3-row layout for larger screens.
+
+Avoid 4 columns on mobile — with 18 items it creates 4 full rows + 1 partial row with 2 orphaned items.
+
 ## Responsive Form Layouts
 
 Forms should stack vertically on mobile and flow horizontally on desktop.

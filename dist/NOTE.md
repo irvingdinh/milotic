@@ -7,7 +7,6 @@ Use this as your fully autonomously working note.
 Please help addressing these following tasks, when you're done, just remove them completely, do not leave it here. The note inside the sessions section is enough. (But keep this instruction, just remove the item)
 
 * Find a possible way to help you login into the application to actually test the implemenation with playwright-cli, this is blocked for a while and need to be addressed soon.
-* Using the playwright-cli and the frontend design skill to audit everything and make the screens mobile friendly, improve the UX
 * {Placeholder for the next item}
 
 ## Note for the next session
@@ -15,12 +14,13 @@ Please help addressing these following tasks, when you're done, just remove them
 All sixteen data transform/generator/converter utilities and the Command Palette are live. Every planned tool from IDEA.md is now implemented. The welcome page features the command palette as the hero element with a quick access grid of all 18 destinations below.
 
 **What's ready:**
-- **Command Palette** — The signature interaction pattern. Two mount points:
+- **Command Palette** — The signature interaction pattern. Three access methods:
   - Inline on welcome page (`/`) as the hero element — search, browse, and navigate to any app or tool
-  - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
+  - `Cmd+K` / `Ctrl+K` overlay on every page — desktop power user shortcut
+  - Search icon button in mobile header (`md:hidden`) — opens palette dialog via custom `open-command-palette` DOM event
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 18 destinations
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint (desktop only, hidden on mobile), (3) quick access grid of all 18 destinations (3 cols mobile, 6 cols desktop)
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -52,7 +52,6 @@ All sixteen data transform/generator/converter utilities and the Command Palette
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
-- Mobile UX audit (Human Steering item — playwright-cli + frontend design skill)
 
 **Architecture notes:**
 - Tools module has no `lib/` directory — each tool is a self-contained page component
@@ -63,6 +62,36 @@ All sixteen data transform/generator/converter utilities and the Command Palette
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
 
 ## Sessions
+
+### Session 21: Mobile UX Audit — polish and navigation fixes (2026-04-05)
+
+**Task picked:** "Mobile UX audit" from Human Steering — screenshotted all 19 pages on iPhone 14 viewport (390x844), identified 3 issues, fixed them. Chosen because all 16 tools are built and the craft pass is due before adding new features. "The execution quality is the broadcast. No rough edges."
+
+**Issues found and fixed:**
+
+1. **Welcome page Quick Access grid: 4 cols → 3 cols on mobile**
+   - Problem: 18 items in 4-col grid = 4 full rows + 1 partial row with 2 orphaned items. Looks unbalanced, small tap targets.
+   - Fix: Changed `grid-cols-4` to `grid-cols-3` (kept `sm:grid-cols-6` for desktop). 18/3 = 6 perfect rows, no orphans, bigger tap targets.
+
+2. **Welcome page Cmd+K hint: hidden on mobile**
+   - Problem: "Use ⌘K anywhere to open this palette" is meaningless on mobile (no keyboard).
+   - Fix: Added `hidden md:block` to hide the hint on mobile. Desktop still shows it.
+
+3. **Command palette inaccessible on mobile tool pages**
+   - Problem: On desktop, `Cmd+K` opens the command palette from any page. On mobile, once you leave the welcome page, there's no way to access the palette — you must open the full sidebar and navigate manually. Significant navigation gap.
+   - Fix: Added a search icon button (`Search01Icon`) to `AppHeader`, visible only on mobile (`md:hidden`). Dispatches a custom `open-command-palette` DOM event. `CommandPaletteDialog` listens for this event and opens. Clean bridging pattern — no prop drilling or context needed.
+
+**What was NOT an issue (already handled):**
+- iOS Safari input zoom: All `Input`, `Textarea`, `SelectTrigger` components use `text-base md:text-sm` pattern — confirmed across all 19 pages
+- Two-panel layouts (Markdown, SVG, Image Compressor): Stack correctly on mobile via `grid-cols-1 md:grid-cols-2`
+- Form layouts: Stack vertically on mobile via `flex-col md:flex-row`
+- Pastes creation form: Password/Expiry/Burn/Create layout works well on mobile
+
+**Files changed:**
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (grid cols, hidden hint)
+- Modified: `ui/src/apps/core/components/app-layout/app-header.tsx` (mobile search button)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette-dialog.tsx` (custom event listener)
+- Docs: `docs/MOBILE_UX.md` (updated with new patterns), `dist/NOTE.md`
 
 ### Session 20: Placeholder Image Generator — completing the generator & converter tier (2026-04-05)
 
