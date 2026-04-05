@@ -78,3 +78,34 @@ export function streamImproveWriting(
     signal,
   );
 }
+
+export function streamGrammarCheck(
+  text: string,
+  onChunk: (content: string) => void,
+  onError: (error: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSSE(
+    "/api/apps/ai/grammar-check",
+    { text },
+    onChunk,
+    onError,
+    signal,
+  );
+}
+
+export function streamTranslation(
+  text: string,
+  targetLanguage: string,
+  onChunk: (content: string) => void,
+  onError: (error: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSSE(
+    "/api/apps/ai/translate",
+    { text, targetLanguage },
+    onChunk,
+    onError,
+    signal,
+  );
+}

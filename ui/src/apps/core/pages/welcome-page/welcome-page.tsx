@@ -9,6 +9,7 @@ import {
   FingerPrintIcon,
   Image02Icon,
   Key01Icon,
+  LanguageSquareIcon,
   Link04Icon,
   MessageSearch01Icon,
   News01Icon,
@@ -19,6 +20,7 @@ import {
   SearchAreaIcon,
   SourceCodeIcon,
   TextAlignJustifyLeftIcon,
+  TextCheckIcon,
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -53,6 +55,16 @@ const QUICK_ACCESS = [
     icon: EditIcon,
     label: "Improve",
     path: "/app/ai/improve-writing",
+  },
+  {
+    icon: TextCheckIcon,
+    label: "Grammar",
+    path: "/app/ai/grammar-check",
+  },
+  {
+    icon: LanguageSquareIcon,
+    label: "Translate",
+    path: "/app/ai/translate",
   },
   {
     icon: SourceCodeIcon,

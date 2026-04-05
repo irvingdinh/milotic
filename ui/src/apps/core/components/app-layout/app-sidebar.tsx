@@ -9,6 +9,7 @@ import {
   FingerPrintIcon,
   Image02Icon,
   Key01Icon,
+  LanguageSquareIcon,
   Link04Icon,
   MessageSearch01Icon,
   News01Icon,
@@ -19,6 +20,7 @@ import {
   SearchAreaIcon,
   SourceCodeIcon,
   TextAlignJustifyLeftIcon,
+  TextCheckIcon,
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -95,6 +97,22 @@ export const AppSidebar = () => {
                 <Link to="/app/ai/improve-writing">
                   <HugeiconsIcon icon={EditIcon} className="size-4" />
                   Improve Writing
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/ai/grammar-check">
+                  <HugeiconsIcon icon={TextCheckIcon} className="size-4" />
+                  Grammar Check
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/ai/translate">
+                  <HugeiconsIcon icon={LanguageSquareIcon} className="size-4" />
+                  Translation
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

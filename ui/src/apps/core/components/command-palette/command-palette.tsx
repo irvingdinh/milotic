@@ -9,6 +9,7 @@ import {
   FingerPrintIcon,
   Image02Icon,
   Key01Icon,
+  LanguageSquareIcon,
   Link04Icon,
   MessageSearch01Icon,
   News01Icon,
@@ -20,6 +21,7 @@ import {
   SearchAreaIcon,
   SourceCodeIcon,
   TextAlignJustifyLeftIcon,
+  TextCheckIcon,
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -70,6 +72,20 @@ const ITEMS: CommandItem[] = [
     label: "Improve Writing",
     description: "Polish and improve your text with AI",
     path: "/app/ai/improve-writing",
+    group: "AI",
+  },
+  {
+    icon: TextCheckIcon,
+    label: "Grammar Check",
+    description: "Fix grammar, spelling & punctuation with AI",
+    path: "/app/ai/grammar-check",
+    group: "AI",
+  },
+  {
+    icon: LanguageSquareIcon,
+    label: "Translation",
+    description: "Translate text between languages with AI",
+    path: "/app/ai/translate",
     group: "AI",
   },
   {

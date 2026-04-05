@@ -56,6 +56,10 @@ const QuickAskPage = lazy(() => import("./apps/ai/pages/quick-ask-page"));
 const ImproveWritingPage = lazy(
   () => import("./apps/ai/pages/improve-writing-page"),
 );
+const GrammarCheckPage = lazy(
+  () => import("./apps/ai/pages/grammar-check-page"),
+);
+const TranslationPage = lazy(() => import("./apps/ai/pages/translation-page"));
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -105,6 +109,11 @@ export const Router = () => {
               path="/app/ai/improve-writing"
               element={<ImproveWritingPage />}
             />
+            <Route
+              path="/app/ai/grammar-check"
+              element={<GrammarCheckPage />}
+            />
+            <Route path="/app/ai/translate" element={<TranslationPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />
