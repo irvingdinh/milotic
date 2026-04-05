@@ -12,15 +12,16 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Two data transform utilities are live: JSON Formatter and Base64 Encode/Decode. The `apps/tools/` module pattern is proven and repeatable.
+Three data transform utilities are live — the entire "high frequency" tier from IDEA.md is complete: JSON Formatter, Base64 Encode/Decode, and Epoch Converter. The `apps/tools/` module pattern is proven and repeatable.
 
 **What's ready:**
-- `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Client-side only, no API.
-- `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. UTF-8 aware, error handling for invalid Base64. Two-panel layout (Input + Result).
+- `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
+- `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
+- `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy. Uses Input (not Textarea) since timestamps are single-line.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
-- More data transform utilities: Epoch/Timestamp Converter, JWT Decoder, UUID/ULID Generator (all stateless, same pattern)
+- Medium-frequency data transform utilities: JWT Decoder, Diff Tool, UUID/ULID Generator (all stateless, same pattern)
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
@@ -29,9 +30,31 @@ Two data transform utilities are live: JSON Formatter and Base64 Encode/Decode. 
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Base64 introduced a two-panel pattern (Input + Result) that differs from JSON Formatter's single-panel edit-in-place. Both are valid — pick whichever suits the tool's UX.
+- Three UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch). Pick whichever suits the tool's UX.
 
 ## Sessions
+
+### Session 6: Epoch Converter — third data transform utility (2026-04-05)
+
+**Task picked:** "Epoch / Timestamp Converter" from IDEA.md — the last "high frequency" data transform utility, completing the daily-use trio.
+
+**What was done:**
+- Built Epoch Converter page at `/app/tools/epoch` with:
+  - Live-updating "Current Epoch" card with copy button (updates every second, `tabular-nums` for stable layout)
+  - "Now" button fills current Unix timestamp into the input
+  - Auto-detect input type: pure digits treated as Unix timestamp (auto-detects seconds vs milliseconds at the 10-digit boundary), anything else parsed as a date string
+  - Structured result table with 6 rows: Unix (seconds), Unix (milliseconds), Local, UTC, ISO 8601, Relative
+  - Per-row copy button with 2s "Copied" feedback
+  - Error message for unparseable input
+  - Uses `Input` component (not Textarea) since timestamps are single-line. Input already has `text-base md:text-sm` for iOS zoom prevention.
+- Added "Epoch Converter" entry to sidebar under Tools section with `Clock01Icon`
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/epoch-page/epoch-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/UI_ARCHITECTURE.md` (added epoch tool), `dist/NOTE.md`
 
 ### Session 5: Base64 Encode/Decode — second data transform utility (2026-04-05)
 
