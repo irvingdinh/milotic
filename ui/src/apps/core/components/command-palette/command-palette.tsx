@@ -9,6 +9,7 @@ import {
   Key01Icon,
   Link04Icon,
   Note01Icon,
+  PenTool01Icon,
   QrCodeIcon,
   QuillWrite01Icon,
   Search01Icon,
@@ -142,6 +143,13 @@ const ITEMS: CommandItem[] = [
     label: "Image Compressor",
     description: "Compress & convert PNG, JPEG, WebP",
     path: "/app/tools/image",
+    group: "Tools",
+  },
+  {
+    icon: PenTool01Icon,
+    label: "SVG Previewer",
+    description: "Preview & optimize SVG markup",
+    path: "/app/tools/svg",
     group: "Tools",
   },
 ];

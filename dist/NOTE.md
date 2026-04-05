@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Fourteen data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 16 destinations below.
+Fifteen data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 17 destinations below.
 
 **What's ready:**
 - **Command Palette** — The signature interaction pattern. Two mount points:
@@ -20,7 +20,7 @@ Fourteen data transform utilities and the Command Palette are live. The welcome 
   - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 16 destinations
+- **Welcome Page** ��� Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 17 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -35,17 +35,18 @@ Fourteen data transform utilities and the Command Palette are live. The welcome 
 - `src/apps/tools/pages/markdown-preview-page/` — Live two-panel markdown editor with rendered preview. GFM support (tables, task lists, strikethrough). Copy Markdown, Copy HTML (via DOM ref innerHTML), Clear. Sample content on load. Uses `react-markdown` + `remark-gfm` + `@tailwindcss/typography`.
 - `src/apps/tools/pages/lorem-ipsum-page/` — Placeholder text generator. Mode selector (Paragraphs/Sentences/Words), configurable count, "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. No external deps.
 - `src/apps/tools/pages/image-compressor-page/` — Image compressor/converter. Drag-and-drop or file picker input, format selector (PNG/JPEG/WebP), quality presets (Low/Medium/High/Max), side-by-side before/after preview with checkerboard background, file size comparison with savings percentage. Download and Copy Image. Canvas API, no external deps.
+- `src/apps/tools/pages/svg-previewer-page/` — SVG previewer/optimizer. Two-panel layout: SVG markup input + live rendered preview with checkerboard background. Basic optimization (strip comments, metadata, whitespace). Stats bar with original/optimized size and savings, viewBox and dimensions. Copy SVG, Copy Optimized, Download, Clear. Security: sanitizes SVG (strips scripts, event handlers, javascript: URLs). No external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
-- Generator & converter (6/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor
+- Generator & converter (7/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer
 - Interaction model: Command Palette (done)
 
 **Next candidates (pick one):**
-- Generator & converter utilities: SVG Previewer, Placeholder Image Generator
+- Generator & converter utilities: Placeholder Image Generator (last one — completes the tier 8/8)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
@@ -56,10 +57,36 @@ Fourteen data transform utilities and the Command Palette are live. The welcome 
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
 - Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
-- Thirteen UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown), drag-and-drop file input with side-by-side before/after preview (Image Compressor). Pick whichever suits the tool's UX.
+- Fourteen UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown), drag-and-drop file input with side-by-side before/after preview (Image Compressor), two-panel input/preview with optimization stats (SVG Previewer). Pick whichever suits the tool's UX.
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
 
 ## Sessions
+
+### Session 19: SVG Previewer — preview and optimize SVG markup (2026-04-05)
+
+**Task picked:** "SVG Previewer / Optimizer" from IDEA.md — the seventh generator & converter utility, bringing that tier to 7/8. Chosen for frontend utility (previewing/cleaning SVG icons and illustrations), a visually distinct UX pattern (two-panel with live SVG rendering), and zero external dependencies (DOMParser + regex only).
+
+**What was done:**
+- Built SVG Previewer page at `/app/tools/svg` with:
+  - Two-panel layout: SVG markup textarea (left/top) and live rendered preview (right/bottom)
+  - Live preview updates reactively as user types — no button needed
+  - Checkerboard transparency background (same pattern as Image Compressor)
+  - Basic SVG optimization: strips XML comments, processing instructions, `<metadata>`, `<title>`, `<desc>` elements, collapses whitespace
+  - Stats bar: original size, optimized size, savings percentage, viewBox and dimensions extracted from markup
+  - Copy SVG (raw input), Copy Optimized (cleaned version), Download (saves optimized .svg file), Clear
+  - Security sanitization: removes `<script>` elements, event handler attributes (`on*`), `javascript:` URLs from `href`/`xlink:href`/`src` — uses DOMParser for safe parsing
+  - Sample SVG on load showcasing gradient, shapes (rect, circle, polygon), and text
+  - Responsive: side-by-side on desktop, stacked on mobile (`grid-cols-1 md:grid-cols-2`)
+  - No external dependencies — DOMParser, XMLSerializer, regex, and native JS only
+- Added "SVG Previewer" entry to sidebar with `PenTool01Icon`, command palette (17 items total), and welcome page quick access (17 tiles)
+- Verified lint and build pass
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/svg-previewer-page/svg-previewer-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (new item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (new quick access tile)
+- Docs: `docs/SVG_PREVIEWER.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 18: Image Compressor — compress and convert PNG/JPEG/WebP (2026-04-05)
 

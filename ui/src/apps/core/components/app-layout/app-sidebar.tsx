@@ -9,6 +9,7 @@ import {
   Key01Icon,
   Link04Icon,
   Note01Icon,
+  PenTool01Icon,
   QrCodeIcon,
   QuillWrite01Icon,
   SearchAreaIcon,
@@ -178,6 +179,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/image">
                   <HugeiconsIcon icon={FileImageIcon} className="size-4" />
                   Image Compressor
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/svg">
+                  <HugeiconsIcon icon={PenTool01Icon} className="size-4" />
+                  SVG Previewer
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

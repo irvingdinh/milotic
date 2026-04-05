@@ -9,6 +9,7 @@ import {
   Key01Icon,
   Link04Icon,
   Note01Icon,
+  PenTool01Icon,
   QrCodeIcon,
   QuillWrite01Icon,
   SearchAreaIcon,
@@ -103,6 +104,11 @@ const QUICK_ACCESS = [
     icon: FileImageIcon,
     label: "Image",
     path: "/app/tools/image",
+  },
+  {
+    icon: PenTool01Icon,
+    label: "SVG",
+    path: "/app/tools/svg",
   },
 ];
 
