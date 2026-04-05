@@ -48,6 +48,9 @@ const ImageCompressorPage = lazy(
 const SvgPreviewerPage = lazy(
   () => import("./apps/tools/pages/svg-previewer-page"),
 );
+const PlaceholderImagePage = lazy(
+  () => import("./apps/tools/pages/placeholder-image-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -87,6 +90,10 @@ export const Router = () => {
             <Route path="/app/tools/lorem" element={<LoremIpsumPage />} />
             <Route path="/app/tools/image" element={<ImageCompressorPage />} />
             <Route path="/app/tools/svg" element={<SvgPreviewerPage />} />
+            <Route
+              path="/app/tools/placeholder"
+              element={<PlaceholderImagePage />}
+            />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

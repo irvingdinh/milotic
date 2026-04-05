@@ -6,6 +6,7 @@ import {
   FileDiffIcon,
   FileImageIcon,
   FingerPrintIcon,
+  Image02Icon,
   Key01Icon,
   Link04Icon,
   Note01Icon,
@@ -109,6 +110,11 @@ const QUICK_ACCESS = [
     icon: PenTool01Icon,
     label: "SVG",
     path: "/app/tools/svg",
+  },
+  {
+    icon: Image02Icon,
+    label: "Placeholder",
+    path: "/app/tools/placeholder",
   },
 ];
 

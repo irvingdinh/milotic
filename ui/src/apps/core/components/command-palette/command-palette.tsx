@@ -6,6 +6,7 @@ import {
   FileDiffIcon,
   FileImageIcon,
   FingerPrintIcon,
+  Image02Icon,
   Key01Icon,
   Link04Icon,
   Note01Icon,
@@ -150,6 +151,13 @@ const ITEMS: CommandItem[] = [
     label: "SVG Previewer",
     description: "Preview & optimize SVG markup",
     path: "/app/tools/svg",
+    group: "Tools",
+  },
+  {
+    icon: Image02Icon,
+    label: "Placeholder Image",
+    description: "Generate solid or gradient placeholder images",
+    path: "/app/tools/placeholder",
     group: "Tools",
   },
 ];
