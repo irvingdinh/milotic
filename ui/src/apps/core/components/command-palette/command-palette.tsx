@@ -13,6 +13,7 @@ import {
   Search01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
+  TextAlignJustifyLeftIcon,
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -126,6 +127,13 @@ const ITEMS: CommandItem[] = [
     label: "Markdown Preview",
     description: "Live preview for Markdown with GFM support",
     path: "/app/tools/markdown",
+    group: "Tools",
+  },
+  {
+    icon: TextAlignJustifyLeftIcon,
+    label: "Lorem Ipsum",
+    description: "Generate placeholder text for mockups",
+    path: "/app/tools/lorem",
     group: "Tools",
   },
 ];

@@ -12,6 +12,7 @@ import {
   QuillWrite01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
+  TextAlignJustifyLeftIcon,
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -91,6 +92,11 @@ const QUICK_ACCESS = [
     icon: QuillWrite01Icon,
     label: "Markdown",
     path: "/app/tools/markdown",
+  },
+  {
+    icon: TextAlignJustifyLeftIcon,
+    label: "Lorem",
+    path: "/app/tools/lorem",
   },
 ];
 

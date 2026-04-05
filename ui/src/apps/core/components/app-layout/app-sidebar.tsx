@@ -12,6 +12,7 @@ import {
   QuillWrite01Icon,
   SearchAreaIcon,
   SourceCodeIcon,
+  TextAlignJustifyLeftIcon,
   TimeScheduleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -157,6 +158,17 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/markdown">
                   <HugeiconsIcon icon={QuillWrite01Icon} className="size-4" />
                   Markdown Preview
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/lorem">
+                  <HugeiconsIcon
+                    icon={TextAlignJustifyLeftIcon}
+                    className="size-4"
+                  />
+                  Lorem Ipsum
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Twelve data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 14 destinations below.
+Thirteen data transform utilities and the Command Palette are live. The welcome page features the command palette as the hero element with a quick access grid of all 15 destinations below.
 
 **What's ready:**
 - **Command Palette** — The signature interaction pattern. Two mount points:
@@ -20,7 +20,7 @@ Twelve data transform utilities and the Command Palette are live. The welcome pa
   - `Cmd+K` / `Ctrl+K` overlay on every page — power user shortcut
   - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
   - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 14 destinations
+- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint, (3) quick access grid of all 15 destinations
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
@@ -33,17 +33,18 @@ Twelve data transform utilities and the Command Palette are live. The welcome pa
 - `src/apps/tools/pages/cron-page/` — Visual cron builder with 8 presets, 5-field editor (MIN/HOUR/DOM/MON/DOW), human-readable description, next 5 execution times. Bidirectional sync between expression and fields. No external deps.
 - `src/apps/tools/pages/color-converter-page/` — Bidirectional multi-field color converter: HEX, RGB, HSL, OKLCH. Edit any format, all others update live. Color swatch preview with native color picker. OKLab conversion matrices, no external deps.
 - `src/apps/tools/pages/markdown-preview-page/` — Live two-panel markdown editor with rendered preview. GFM support (tables, task lists, strikethrough). Copy Markdown, Copy HTML (via DOM ref innerHTML), Clear. Sample content on load. Uses `react-markdown` + `remark-gfm` + `@tailwindcss/typography`.
+- `src/apps/tools/pages/lorem-ipsum-page/` — Placeholder text generator. Mode selector (Paragraphs/Sentences/Words), configurable count, "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. No external deps.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
 
 **Completed tiers from IDEA.md:**
 - High frequency (3/3): JSON Formatter, Base64, Epoch Converter
 - Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
 - Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
-- Generator & converter (4/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview
+- Generator & converter (5/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator
 - Interaction model: Command Palette (done)
 
 **Next candidates (pick one):**
-- Generator & converter utilities: Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
+- Generator & converter utilities: Image Compressor, SVG Previewer, Placeholder Image Generator
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
 - Feed app (curated link blog with TLDR)
@@ -58,6 +59,31 @@ Twelve data transform utilities and the Command Palette are live. The welcome pa
 - External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
 
 ## Sessions
+
+### Session 17: Lorem Ipsum Generator — placeholder text for mockups (2026-04-05)
+
+**Task picked:** "Lorem Ipsum Generator" from IDEA.md — the fifth generator & converter utility, bringing that tier to 5/8. Chosen for daily utility in prototyping and a clean "generator" UX pattern (configure + generate, no text input needed).
+
+**What was done:**
+- Built Lorem Ipsum Generator page at `/app/tools/lorem` with:
+  - Mode selector: Paragraphs, Sentences, Words — each with appropriate count presets
+  - Count presets: Paragraphs (1/3/5/10), Sentences (1/3/5/10/20), Words (10/25/50/100/200)
+  - "Start with Lorem ipsum..." toggle — classic opening sentence when enabled
+  - Generate button produces text immediately
+  - Copy with 2s "Copied" feedback, Clear resets output
+  - Output area with paragraph/sentence/word count label
+  - ~190-word Latin vocabulary pool with realistic sentence construction (random length 6-15 words, occasional commas)
+  - Paragraphs are 4-7 sentences each, separated by double newlines
+  - No external dependencies — all generation logic is native JS
+- Added "Lorem Ipsum" entry to sidebar with `TextAlignJustifyLeftIcon`, command palette (15 items total), and welcome page quick access (15 tiles)
+- Verified lint and build pass
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/lorem-ipsum-page/lorem-ipsum-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (new item)
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (new quick access tile)
+- Docs: `docs/LOREM_IPSUM.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 16: Markdown Preview — live two-panel editor with GFM support (2026-04-05)
 

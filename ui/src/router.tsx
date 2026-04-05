@@ -39,6 +39,9 @@ const ColorConverterPage = lazy(
 const MarkdownPreviewPage = lazy(
   () => import("./apps/tools/pages/markdown-preview-page"),
 );
+const LoremIpsumPage = lazy(
+  () => import("./apps/tools/pages/lorem-ipsum-page"),
+);
 
 const LayoutWrapper = () => (
   <PageMetadataProvider>
@@ -75,6 +78,7 @@ export const Router = () => {
               path="/app/tools/markdown"
               element={<MarkdownPreviewPage />}
             />
+            <Route path="/app/tools/lorem" element={<LoremIpsumPage />} />
 
             <Route element={<AuthGuard />}>
               <Route path="/profile" element={<ProfileEditPage />} />

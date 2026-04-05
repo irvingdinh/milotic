@@ -111,8 +111,9 @@ Stateless data transform utilities. No API calls, no database — everything run
 - **pages/cron-page/** — Cron expression builder at `/app/tools/cron`. Visual 5-field editor (minute/hour/DOM/month/DOW) with preset shortcuts, human-readable schedule description, and next 5 execution time preview. Bidirectional sync between expression input and field editors. No external dependencies.
 - **pages/color-converter-page/** — Color converter at `/app/tools/color`. Bidirectional multi-field sync: edit any format (HEX, RGB, HSL, OKLCH) and all others update live. Color swatch preview with native picker. All conversions client-side via OKLab matrices, no external dependencies.
 - **pages/markdown-preview-page/** — Markdown preview at `/app/tools/markdown`. Live two-panel editor: markdown input (left) and rendered preview (right) with GFM support (tables, task lists, strikethrough). Copy Markdown, Copy HTML (via DOM ref), Clear. Uses `react-markdown` + `remark-gfm` + `@tailwindcss/typography`.
+- **pages/lorem-ipsum-page/** — Lorem Ipsum generator at `/app/tools/lorem`. Mode selector (Paragraphs/Sentences/Words) with appropriate count presets. "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. ~190-word Latin vocabulary pool. No external dependencies.
 
-Tools are grouped under a "Tools" section in the sidebar. Future tools (Lorem Ipsum, Image Compressor, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
+Tools are grouped under a "Tools" section in the sidebar. Future tools (Image Compressor, SVG Previewer, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
 
 ## Adding a New Module
 
