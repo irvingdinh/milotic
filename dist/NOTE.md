@@ -12,17 +12,20 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Four data transform utilities are live — the entire "high frequency" tier plus the first "medium frequency" tool from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, and JWT Decoder.
+Five data transform utilities are live — all three "high frequency" tools plus two "medium frequency" tools from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, and UUID/ULID Generator.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
 - `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
 - `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
 - `src/apps/tools/pages/jwt-decoder-page/` — Auto-decode on paste, expiry status banner (green/red), header JSON, structured payload with per-claim copy and time claim annotations, signature display.
+- `src/apps/tools/pages/uuid-generator-page/` — UUID v4 (Web Crypto), UUID v7 (time-based), ULID (Crockford base32). Count selector (1/5/10), per-row copy, Copy All. No input needed — click to generate.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
-- Medium-frequency data transform utilities: Diff Tool, UUID/ULID Generator (stateless, same pattern)
+- Medium-frequency data transform utility: Diff Tool (last medium-frequency tool — side-by-side text comparison)
+- Lower-frequency tools: Regex Tester, Cron Expression Builder
+- Generator & converter utilities: QR Code Generator, Color Converter, Hash Generator
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
@@ -31,9 +34,30 @@ Four data transform utilities are live — the entire "high frequency" tier plus
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Four UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT). Pick whichever suits the tool's UX.
+- Five UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID). Pick whichever suits the tool's UX.
 
 ## Sessions
+
+### Session 8: UUID/ULID Generator — second medium-frequency data transform utility (2026-04-05)
+
+**Task picked:** "UUID / ULID Generator" from IDEA.md — the second "medium frequency" data transform utility, continuing the tier after JWT Decoder.
+
+**What was done:**
+- Built UUID/ULID Generator page at `/app/tools/uuid` with:
+  - Three generator types: UUID v4 (Web Crypto `randomUUID()`), UUID v7 (48-bit timestamp + random, version/variant bits), ULID (Crockford base32, 48-bit timestamp + 80-bit random)
+  - Count selector (1 / 5 / 10) — toggle between single and bulk generation
+  - Generated results displayed in a structured list with per-row copy buttons
+  - Copy All button to copy the entire batch (newline-separated)
+  - Clear button to reset
+  - No input needed — this is a "generator" pattern, distinct from the "transformer" pattern of the other tools
+- Added "UUID / ULID" entry to sidebar under Tools section with `DiceIcon`
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/uuid-generator-page/uuid-generator-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/UI_ARCHITECTURE.md` (added UUID tool), `dist/NOTE.md`
 
 ### Session 7: JWT Decoder — first medium-frequency data transform utility (2026-04-05)
 

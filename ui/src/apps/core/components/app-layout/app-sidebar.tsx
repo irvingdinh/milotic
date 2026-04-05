@@ -1,5 +1,6 @@
 import {
   Clock01Icon,
+  DiceIcon,
   EnergyIcon,
   Key01Icon,
   Link04Icon,
@@ -85,6 +86,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/jwt">
                   <HugeiconsIcon icon={Key01Icon} className="size-4" />
                   JWT Decoder
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/uuid">
+                  <HugeiconsIcon icon={DiceIcon} className="size-4" />
+                  UUID / ULID
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
