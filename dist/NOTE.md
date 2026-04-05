@@ -10,31 +10,32 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Anonymous AI allowance is now live — first-time visitors can try AI tools without creating an account (5 free uses per session).
+Dynamic command palette is now live — user's custom AI commands appear directly in Cmd+K alongside built-in tools.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed
 - **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each for authenticated, 5 free tries for anonymous)
 - **User-defined AI Commands**: CRUD + streaming execution. Users create custom commands with their own system prompts. See `docs/AI_COMMANDS.md`.
+- **Dynamic Command Palette**: User's custom AI commands appear in Cmd+K with emoji icons, searchable by name, in a dedicated "My Commands" group. See `docs/COMMAND_PALETTE.md`.
 - **Anonymous AI Allowance**: 5 free uses per session for unauthenticated users, cookie-based tracking. See `docs/ANONYMOUS_AI_ALLOWANCE.md`.
 - **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
-- **26 destinations** in command palette (25 in quick access grid), 3 groups: Apps, AI, Tools
+- **26+ destinations** in command palette (26 built-in + user's custom commands, 25 in quick access grid), 4 groups: Apps, AI, My Commands, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
 
 **Completed from IDEA.md:**
 - All data transform tools (16/16)
-- Command Palette (done)
+- Command Palette (done, now dynamic with user commands)
 - Feed app V1 (done, without AI TLDR)
 - Credits system (done)
 - All 5 built-in AI presets (5/5): Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym
 - User-defined AI commands (done) — the standout feature
 - Anonymous AI allowance (done) — 5 free uses per session
+- Dynamic command palette (done) — user commands in Cmd+K
 
 **Next candidates (pick one):**
 - Feed AI TLDR integration — use OpenRouterService to scrape + summarize feed links
-- Dynamic command palette — fetch user's AI commands and show them in the command palette alongside built-in tools (currently only "My Commands" link is shown)
 - Google OAuth — add as second auth method alongside magic link
 
 **Architecture notes:**
@@ -43,6 +44,7 @@ Anonymous AI allowance is now live — first-time visitors can try AI tools with
 - **OpenRouterService**: `chatStream()` async generator. Configurable model, temperature, max_tokens per call. Located in `core/services/external/` so it's available to all modules via `CoreModule`.
 - **Frontend AI API**: `streamSSE()` shared helper in `ui/src/apps/ai/lib/api.ts`. Each AI tool exports a thin wrapper. `fetchAnonymousUsage()` also lives here. `useAnonymousUsage()` hook in `lib/use-anonymous-usage.ts` — fetches only when user is not authenticated.
 - **AI Commands**: `AiCommandEntity` in `core/entities/`, CRUD controllers in `apps/controllers/ai-commands/`, run controller streams using the command's stored `system_prompt`. Frontend: `pages/ai-commands-page/` (list + create) and `pages/ai-command-page/` (run + edit + delete).
+- **Dynamic Command Palette**: `CommandPalette` component uses `useAuth()` + `useQuery(["ai-commands"])` to fetch user's commands when authenticated. Merges into `allItems` via `useMemo`. `CommandItem` type supports both `icon` (Hugeicons) and `emoji` (string). Group order: Apps → AI → My Commands → Tools. Query uses `staleTime: 30_000` to avoid refetching on every palette open. `enabled: !!user` prevents unauthenticated requests.
 - **Translation** is unique among AI tools: accepts `targetLanguage` in addition to `text`. The `streamTranslation` wrapper passes both fields.
 - **Synonym/Acronym** uses Markdown rendering (like Quick Ask) since its output is structured lists, unlike Grammar Check / Improve Writing which use plain text.
 - Credits: `CreditEntity` in `core/entities/`, `CreditService` in `users/services/`, `GET /api/credits` in `users/controllers/credits/`. Service exported from `UsersModule` for `AppsModule` controllers to consume.
@@ -53,6 +55,31 @@ Anonymous AI allowance is now live — first-time visitors can try AI tools with
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 
 ## Sessions
+
+### Session 30: Dynamic Command Palette — user commands in Cmd+K (2026-04-05)
+
+**Task picked:** "Dynamic command palette" from next candidates — surface user's custom AI commands directly in the Cmd+K palette alongside built-in tools. Chosen because the command palette is the signature Raycast-inspired interaction pattern, and user-defined commands were buried behind a "My Commands" link. Making them searchable and launchable from the palette ties together the user-defined commands feature with the core UX.
+
+**What was done:**
+- Made the command palette dynamic — authenticated users' AI commands now appear in a dedicated "My Commands" group:
+  - **Data fetching**: `useQuery(["ai-commands"])` with `fetchAiCommands()`, enabled only when `!!user`. 30s stale time to avoid refetching on every palette open.
+  - **Merge logic**: `useMemo` merges static `ITEMS` array with user commands. Each command maps to `{ emoji, label, description, path, group: "My Commands" }`.
+  - **Emoji icon support**: Extended `CommandItem` type to support both `icon` (Hugeicons component for built-in items) and `emoji` (string for user commands). Render checks `emoji` first, falls back to `icon`.
+  - **Group ordering**: Refactored `groupItems()` to use a `GROUP_ORDER` array: Apps → AI → My Commands → Tools. Extensible for future groups.
+  - **Search**: User commands are searchable by name and description, same as built-in items.
+  - **Navigation**: Clicking a user command navigates to `/app/ai/commands/:id` (the run page).
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Desktop screenshot (1280x720): welcome page command palette shows 4 groups when authenticated
+- Search test: typing "code" surfaces `📝 Code Reviewer` custom command under "My Commands" alongside matching built-in items
+- Navigation test: clicking user command navigates to correct run page (`/app/ai/commands/019d5cf0-...`)
+- Mobile screenshot (390x844): clean layout, palette renders well
+
+**Files changed:**
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx` (dynamic fetching, emoji support, group ordering)
+- Docs: `docs/COMMAND_PALETTE.md` (updated), `dist/NOTE.md`
 
 ### Session 29: Anonymous AI Allowance — free tries for first-time visitors (2026-04-05)
 

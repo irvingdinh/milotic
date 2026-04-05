@@ -16,7 +16,8 @@ One component, two mount points:
 The core list component. Contains:
 
 - **Search input** — Filters all items by label and description. `text-base md:text-sm` for iOS zoom prevention.
-- **Grouped results** — Items grouped by "Apps" (Pastes, URLs) and "Tools" (10 data transform utilities). Empty groups are hidden.
+- **Grouped results** — Items grouped by "Apps", "AI", "My Commands", and "Tools". Empty groups are hidden. Group order is defined by `GROUP_ORDER` array.
+- **Dynamic user commands** — When the user is authenticated, their custom AI commands are fetched via `fetchAiCommands()` (TanStack Query, 30s stale time) and merged into the palette as a "My Commands" group. Each command displays its custom emoji icon (or default ⚡) and navigates to `/app/ai/commands/:id`.
 - **Keyboard navigation** — Arrow Up/Down to move selection, Enter to navigate. Selected item scrolls into view.
 - **Mouse interaction** — Hover to select, click to navigate.
 - **Props**: `onNavigate` (callback after navigation), `autoFocus` (for dialog mode), `className` (container styling).
@@ -35,15 +36,19 @@ Add an entry to the `ITEMS` array in `command-palette.tsx`:
   label: "Tool Name",
   description: "Short description",
   path: "/app/tools/tool-name",
-  group: "Tools",       // or "Apps"
+  group: "Tools",       // "Apps" | "AI" | "Tools"
 }
 ```
+
+User-defined AI commands are added dynamically — no code change needed. They appear automatically in the "My Commands" group when the user is authenticated and has created commands.
 
 Also add the item to the `QUICK_ACCESS` array in `welcome-page.tsx` for the grid below the palette.
 
 ## Design Decisions
 
 - **No external dependencies** — Uses native filtering, keyboard events, and the existing Dialog component.
-- **Flat item list** — Items are defined as a single array with a `group` field, then grouped for display. Simple to add new items.
+- **Flat item list** — Built-in items are defined as a static `ITEMS` array with a `group` field, then grouped for display. Simple to add new items.
+- **Static + dynamic merge** — Built-in items are static. User's AI commands are fetched at runtime and merged via `useMemo`. The query only fires when `user` is truthy (`enabled: !!user`), so unauthenticated visitors see no extra requests.
+- **Emoji icon support** — `CommandItem` supports both `icon` (Hugeicons component) and `emoji` (string). Rendering checks `emoji` first, falls back to `icon`. User commands use emoji; built-in items use Hugeicons.
 - **Two mount points, one component** — The `CommandPalette` component is identical in both contexts. The dialog wrapper just adds the overlay and `autoFocus`.
 - **No fuzzy search** — Simple `includes()` matching on label and description. Fast and predictable.
