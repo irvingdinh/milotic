@@ -10,10 +10,11 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Welcome page now has all 3 sections from IDEA.md: Command Palette, Quick Access Grid, and Curated Feed.
+Profile page is now live. Welcome page has all 3 sections from IDEA.md.
 
 **What's ready:**
 - **3 Apps**: Pastes, URLs, Feed (with AI TLDR generation)
+- **Profile Page**: User info (avatar, name, email, member since, credits) + 3 tabbed history sections (Pastes, URLs, AI Commands) with item counts. See `docs/PROFILE.md`.
 - **Welcome Page**: All 3 sections complete — Command Palette (hero), Quick Access Grid (25 tiles), Curated Feed (latest 6 feed cards). See `docs/FEED.md`.
 - **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each for authenticated, 5 free tries for anonymous)
 - **User-defined AI Commands**: CRUD + streaming execution. Users create custom commands with their own system prompts. See `docs/AI_COMMANDS.md`.
@@ -39,11 +40,12 @@ Welcome page now has all 3 sections from IDEA.md: Command Palette, Quick Access 
 - Dynamic command palette (done) — user commands in Cmd+K
 - Feed AI TLDR (done) — scrape + summarize feed links
 - Google OAuth (done in code) — frontend + backend ready
+- Profile page (done) — user info + tabbed history
 
 **Next candidates (pick one):**
-- Profile page polish — user profile with history (pastes, URLs, AI commands)
 - Quick actions in command palette — "new paste", "shorten URL" as direct actions
 - Zero credits state — clean message with reset time at zero balance
+- Dark mode toggle — theme switching support
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Authenticated: deducts credits via `CreditService.consume()`. Anonymous: deducts from session allowance via `AnonymousUsageService.consume()`. Streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
@@ -63,8 +65,37 @@ Welcome page now has all 3 sections from IDEA.md: Command Palette, Quick Access 
 - **Feed AI TLDR**: `AiTldrController` in `apps/controllers/feeds/ai-tldr.controller.ts`. `POST /api/apps/feeds/ai-tldr` — fetches URL, strips HTML to plain text (removes scripts, styles, nav, header, footer), truncates to ~8000 chars, summarizes via OpenRouterService (temperature 0.3, max 256 tokens). Non-streaming — collects full response and returns `{ data: { tldr } }`. 1 credit cost. Frontend: `generateAiTldr()` in `apps/feeds/lib/api.ts`, "AI Generate" ghost button next to TLDR label in creation form.
 - **Docker CA certificates**: `api/Dockerfile` runtime stage installs `ca-certificates` and sets `NODE_OPTIONS=--use-openssl-ca`. Required because `node:22-slim` doesn't include system CA certs, and Node.js doesn't use them by default. Without this, outbound HTTPS fetches (like scraping pages for AI TLDR) fail with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`.
 - **Welcome Page Curated Feed**: `useQuery(["feeds", 1, ""])` with 60s stale time. Slices first 6 items from page 1. Uses `extractDomain(url)` helper to show domain names instead of author names. Wider container (`max-w-3xl`) than palette/quick access (`max-w-lg`). Hidden when no items (no empty state — just doesn't render). Loading shows 3 skeleton cards.
+- **Profile Page**: Reuses existing API endpoints (`fetchPastes`, `fetchUrls`, `fetchAiCommands`) — no new backend needed. Tab state via `useState<Tab>`. `TabContent` helper renders loading/empty/list states. Tab counts from `meta.total` (paginated) or array length (commands). Accessible from sidebar footer user dropdown.
 
 ## Sessions
+
+### Session 33: Profile Page — user info + tabbed history (2026-04-05)
+
+**Task picked:** "Profile page polish" from next candidates — build the user profile page at `/profile` which was just a "Hello, world!" placeholder. Chosen because it's the most impactful feature for logged-in users, ties together all existing apps into a single view, and the backend infrastructure was already 100% ready.
+
+**What was done:**
+- Built Profile Page — frontend-only feature (no backend changes needed):
+  - **Profile header**: Large avatar (initials, `size-16 rounded-xl`), display name, email, "Member since {month} {year}", credit balance with energy icon
+  - **Tabbed history**: Three tabs (Pastes, URLs, AI Commands) with item counts
+    - Pastes tab: links to detail pages, shows title + badges (Encrypted, Burns, Expires) + date
+    - URLs tab: shows slug (`/r/{slug}`) + original URL with link icon + date
+    - AI Commands tab: links to run page, shows emoji icon + name + system prompt preview + date
+  - Each tab has proper loading (skeleton), empty ("No {items} yet."), and populated states
+  - "View all" link appears when total exceeds 20 items
+  - Reuses existing API clients — zero new endpoints
+  - `TabContent` helper component for consistent loading/empty/list rendering
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Logged in as test user (`project-milotic@maildrop.cc`) via Firebase custom token
+- Desktop screenshot (1280x720): profile header + Pastes tab (0 items) — clean layout
+- Desktop screenshot: AI Commands tab showing "Code Reviewer" command with emoji, system prompt preview
+- Mobile screenshot (390x844): clean single-column layout, all elements readable
+
+**Files changed:**
+- Modified: `ui/src/apps/user/pages/profile-edit-page/profile-edit-page.tsx` (replaced placeholder with full profile page)
+- Docs: `docs/PROFILE.md` (new), `dist/NOTE.md`
 
 ### Session 32: Welcome Page Curated Feed — daily.dev-style card grid (2026-04-05)
 
