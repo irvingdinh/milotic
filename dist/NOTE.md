@@ -12,7 +12,7 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Eight data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, one "generator & converter" utility, and the first "lower frequency, high value" tool from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, Hash Generator, and Regex Tester.
+Nine data transform utilities are live — all three "high frequency" tools, all three "medium frequency" tools, two "generator & converter" utilities, and one "lower frequency, high value" tool from IDEA.md: JSON Formatter, Base64 Encode/Decode, Epoch Converter, JWT Decoder, UUID/ULID Generator, Diff Tool, Hash Generator, Regex Tester, and QR Code Generator.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
@@ -23,11 +23,12 @@ Eight data transform utilities are live — all three "high frequency" tools, al
 - `src/apps/tools/pages/diff-page/` — Two-input panels (Original/Modified), unified diff view with line numbers, green/red highlighting for additions/removals, stats summary (+N additions, -N removals), Copy Diff. Uses `diff` npm package (`diffLines`).
 - `src/apps/tools/pages/hash-generator-page/` — Auto-compute SHA-1, SHA-256, SHA-384, SHA-512 on input change. Web Crypto API (`crypto.subtle.digest`), no external deps. Structured result table with per-row copy, Copy All.
 - `src/apps/tools/pages/regex-tester-page/` — Live pattern matching with highlighted preview (`<mark>` elements), capture group extraction with `$N` labels, flag toggles (g/i/m/s). `/pattern/flags` notation display. Native `RegExp`, no external deps.
+- `src/apps/tools/pages/qr-code-page/` — Reactive QR code rendering on input. Size selector (S/M/L = 128/256/512px), Download PNG, Copy Image. Uses `qrcode.react` (`QRCodeCanvas`). Pairs naturally with the URL shortener.
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
 - Lower-frequency tools: Cron Expression Builder
-- Generator & converter utilities: QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator
+- Generator & converter utilities: Color Converter, Markdown Preview, Lorem Ipsum Generator
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
@@ -36,10 +37,34 @@ Eight data transform utilities are live — all three "high frequency" tools, al
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Eight UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex). Pick whichever suits the tool's UX.
-- The `diff` npm package is now a dependency — first external library added specifically for a tool.
+- Nine UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code). Pick whichever suits the tool's UX.
+- External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool).
 
 ## Sessions
+
+### Session 12: QR Code Generator — second generator & converter utility (2026-04-05)
+
+**Task picked:** "QR Code Generator" from IDEA.md — the second "generator & converter" utility, continuing the tier after Hash Generator. Chosen because it pairs naturally with the URL shortener (noted in IDEA.md) and is visually distinct from all text-based tools.
+
+**What was done:**
+- Built QR Code Generator page at `/app/tools/qr` with:
+  - Reactive QR code rendering — code appears and updates as user types (no button needed)
+  - Input field for URL or text (single-line `Input`, not `Textarea` — URLs are typically one line)
+  - Size selector: S (128px) / M (256px, default) / L (512px) toggle group
+  - Download PNG: exports canvas as PNG file via `toDataURL` + temporary `<a>` element
+  - Copy Image: copies canvas to clipboard via `toBlob` + `ClipboardItem`
+  - Clear: resets input
+  - Size and error correction info displayed below QR code ("256 x 256px · Error correction: M")
+  - Uses `qrcode.react` (`QRCodeCanvas`) — second external library added for a tool
+- Added "QR Code" entry to sidebar under Tools section with `QrCodeIcon`
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/qr-code-page/qr-code-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Added dependency: `qrcode.react@4.2.0`
+- Docs: `docs/QR_CODE.md` (new), `docs/UI_ARCHITECTURE.md` (added QR Code tool), `dist/NOTE.md`
 
 ### Session 11: Regex Tester — first lower-frequency high-value utility (2026-04-05)
 

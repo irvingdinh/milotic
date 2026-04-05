@@ -7,6 +7,7 @@ import {
   Key01Icon,
   Link04Icon,
   Note01Icon,
+  QrCodeIcon,
   SearchAreaIcon,
   SourceCodeIcon,
 } from "@hugeicons/core-free-icons";
@@ -121,6 +122,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/regex">
                   <HugeiconsIcon icon={SearchAreaIcon} className="size-4" />
                   Regex Tester
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/qr">
+                  <HugeiconsIcon icon={QrCodeIcon} className="size-4" />
+                  QR Code
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
