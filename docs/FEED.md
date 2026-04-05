@@ -34,12 +34,34 @@ A curated link blog. Whitelisted authors post links with TLDRs. Thumbnails are a
 - **API**: `apps/feeds/lib/api.ts` — `fetchFeeds`, `createFeed`, `deleteFeed`, `fetchOgMetadata`, `generateAiTldr`
 - **Types**: `apps/feeds/lib/types.ts` — `ApiFeedItem`, `ApiOgMetadata`
 
+## Welcome Page Section
+
+The welcome page (`/`) displays the latest 6 feed items in a "Curated Feed" section below the Quick Access grid. This is section 3 from IDEA.md — "a daily.dev-style grid of links, articles, and videos."
+
+- Fetches from the same `fetchFeeds` API (page 1, 60s stale time)
+- Takes the first 6 items
+- Shows "View all" link to `/app/feeds`
+- Gracefully hidden when no feed items exist (no empty state — just doesn't render)
+- Loading state shows 3 skeleton cards
+- Wider max-width (`max-w-3xl`) than the command palette/quick access sections (`max-w-lg`) to accommodate the card grid
+- Cards show: 2:1 aspect-ratio thumbnail (or News icon placeholder), title (2-line clamp), TLDR (2-line clamp), domain name (extracted from URL), date
+
 ## Card Grid Layout
+
+### Feed Page (`/app/feeds`)
 
 - 1 column on mobile
 - 2 columns on tablet (`md:grid-cols-2`)
 - 3 columns on desktop (`lg:grid-cols-3`)
 - Each card: aspect-video thumbnail, title (2-line clamp), TLDR (3-line clamp), author + date footer
+
+### Welcome Page (Curated Feed)
+
+- 1 column on mobile
+- 2 columns on tablet (`sm:grid-cols-2`)
+- 3 columns on desktop (`lg:grid-cols-3`)
+- Each card: 2:1 aspect-ratio thumbnail, title (2-line clamp), TLDR (2-line clamp), domain + date footer
+- More compact than feed page cards (p-3 padding, tighter spacing)
 
 ## Creation Flow
 

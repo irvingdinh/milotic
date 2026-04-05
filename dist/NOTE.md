@@ -10,10 +10,11 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-Feed AI TLDR is now live — the "AI Generate" button in the Feed creation form scrapes the linked page and drafts a TLDR summary via OpenRouter.
+Welcome page now has all 3 sections from IDEA.md: Command Palette, Quick Access Grid, and Curated Feed.
 
 **What's ready:**
-- **3 Apps**: Pastes, URLs, Feed (now with AI TLDR generation)
+- **3 Apps**: Pastes, URLs, Feed (with AI TLDR generation)
+- **Welcome Page**: All 3 sections complete — Command Palette (hero), Quick Access Grid (25 tiles), Curated Feed (latest 6 feed cards). See `docs/FEED.md`.
 - **5 AI Tools**: Quick Ask AI, Improve Writing, Grammar Check, Translation, Synonym/Acronym (streaming, 1 credit each for authenticated, 5 free tries for anonymous)
 - **User-defined AI Commands**: CRUD + streaming execution. Users create custom commands with their own system prompts. See `docs/AI_COMMANDS.md`.
 - **Dynamic Command Palette**: User's custom AI commands appear in Cmd+K with emoji icons, searchable by name, in a dedicated "My Commands" group. See `docs/COMMAND_PALETTE.md`.
@@ -23,21 +24,26 @@ Feed AI TLDR is now live — the "AI Generate" button in the Feed creation form 
 - **26+ destinations** in command palette (26 built-in + user's custom commands, 25 in quick access grid), 4 groups: Apps, AI, My Commands, Tools
 - **Credits System**: 100 credits for new users, daily refill, admin gets 10K. Balance shown in sidebar footer.
 - **OpenRouter Integration**: `OpenRouterService` in `core/services/external/` — shared async generator streaming service for all AI tools.
+- **Google OAuth**: Already implemented in frontend (signInWithGoogle + "Continue with Google" button) and backend (accepts any Firebase ID token). Just needs the Google sign-in provider enabled in Firebase Console if not already.
 - **Playwright Login Automation**: SOLVED. See `docs/PLAYWRIGHT_LOGIN.md`.
 
 **Completed from IDEA.md:**
 - All data transform tools (16/16)
 - Command Palette (done, now dynamic with user commands)
-- Feed app (done, with AI TLDR)
+- Welcome page — all 3 sections (done)
+- Feed app (done, with AI TLDR + welcome page section)
 - Credits system (done)
 - All 5 built-in AI presets (5/5): Quick Ask, Improve Writing, Grammar Check, Translation, Synonym/Acronym
 - User-defined AI commands (done) — the standout feature
 - Anonymous AI allowance (done) — 5 free uses per session
 - Dynamic command palette (done) — user commands in Cmd+K
 - Feed AI TLDR (done) — scrape + summarize feed links
+- Google OAuth (done in code) — frontend + backend ready
 
 **Next candidates (pick one):**
-- Google OAuth — add as second auth method alongside magic link
+- Profile page polish — user profile with history (pastes, URLs, AI commands)
+- Quick actions in command palette — "new paste", "shorten URL" as direct actions
+- Zero credits state — clean message with reset time at zero balance
 
 **Architecture notes:**
 - **AI backend pattern**: Controller uses `@Res()` for SSE streaming. Authenticated: deducts credits via `CreditService.consume()`. Anonymous: deducts from session allowance via `AnonymousUsageService.consume()`. Streams OpenRouter chunks as `data: {"content": "..."}` SSE events. Frontend reads via `ReadableStream`.
@@ -56,8 +62,35 @@ Feed AI TLDR is now live — the "AI Generate" button in the Feed creation form 
 - Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
 - **Feed AI TLDR**: `AiTldrController` in `apps/controllers/feeds/ai-tldr.controller.ts`. `POST /api/apps/feeds/ai-tldr` — fetches URL, strips HTML to plain text (removes scripts, styles, nav, header, footer), truncates to ~8000 chars, summarizes via OpenRouterService (temperature 0.3, max 256 tokens). Non-streaming — collects full response and returns `{ data: { tldr } }`. 1 credit cost. Frontend: `generateAiTldr()` in `apps/feeds/lib/api.ts`, "AI Generate" ghost button next to TLDR label in creation form.
 - **Docker CA certificates**: `api/Dockerfile` runtime stage installs `ca-certificates` and sets `NODE_OPTIONS=--use-openssl-ca`. Required because `node:22-slim` doesn't include system CA certs, and Node.js doesn't use them by default. Without this, outbound HTTPS fetches (like scraping pages for AI TLDR) fail with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`.
+- **Welcome Page Curated Feed**: `useQuery(["feeds", 1, ""])` with 60s stale time. Slices first 6 items from page 1. Uses `extractDomain(url)` helper to show domain names instead of author names. Wider container (`max-w-3xl`) than palette/quick access (`max-w-lg`). Hidden when no items (no empty state — just doesn't render). Loading shows 3 skeleton cards.
 
 ## Sessions
+
+### Session 32: Welcome Page Curated Feed — daily.dev-style card grid (2026-04-05)
+
+**Task picked:** "Welcome Page Curated Feed" — section 3 from IDEA.md. The welcome page had Command Palette (section 1) and Quick Access Grid (section 2) but was missing the curated feed section: "a daily.dev-style grid of links, articles, and videos I find interesting. Each card has a TLDR, linking out to the source." Note: Google OAuth (the previously listed next candidate) was already fully implemented in code — both frontend (`signInWithGoogle`, "Continue with Google" button) and backend (accepts any Firebase ID token).
+
+**What was done:**
+- Added Curated Feed section to welcome page (`welcome-page.tsx`):
+  - Fetches latest feed items via `useQuery(["feeds", 1, ""])` with 60s stale time
+  - Shows first 6 items in a responsive card grid (1-col mobile, 2-col tablet, 3-col desktop)
+  - Each card: 2:1 aspect-ratio thumbnail (or News icon placeholder), title (2-line clamp), TLDR (2-line clamp), domain name + date
+  - "Curated Feed" header with "View all →" link to `/app/feeds`
+  - Gracefully hidden when no feed items exist
+  - Loading state shows 3 skeleton cards
+  - `extractDomain()` helper extracts domain from URL (strips www prefix)
+  - Wider max-width (`max-w-3xl`) than other sections to fit 3-column grid
+
+**Verification:**
+- Lint and build pass clean
+- Deployed to VM via `make deploy`
+- Inserted 6 sample feed items (React 19, Bun 1.2, Tailwind v4, Vite 6, Meta Threads, Cloudflare Workers AI)
+- Desktop screenshot (1280x720): 3-column card grid with thumbnails, titles, TLDRs, domains
+- Mobile screenshot (390x844): single-column stack, clean card layout with readable text
+
+**Files changed:**
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx` (added curated feed section)
+- Docs: `docs/FEED.md` (updated with welcome page section), `dist/NOTE.md`
 
 ### Session 31: Feed AI TLDR — scrape + summarize feed links (2026-04-05)
 
