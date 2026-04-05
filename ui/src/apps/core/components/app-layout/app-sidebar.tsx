@@ -9,6 +9,7 @@ import {
   Image02Icon,
   Key01Icon,
   Link04Icon,
+  News01Icon,
   Note01Icon,
   PenTool01Icon,
   QrCodeIcon,
@@ -59,6 +60,14 @@ export const AppSidebar = () => {
                 <Link to="/app/urls">
                   <HugeiconsIcon icon={Link04Icon} className="size-4" />
                   URLs
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/feeds">
+                  <HugeiconsIcon icon={News01Icon} className="size-4" />
+                  Feed
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

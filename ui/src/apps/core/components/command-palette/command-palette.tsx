@@ -9,6 +9,7 @@ import {
   Image02Icon,
   Key01Icon,
   Link04Icon,
+  News01Icon,
   Note01Icon,
   PenTool01Icon,
   QrCodeIcon,
@@ -46,6 +47,13 @@ const ITEMS: CommandItem[] = [
     label: "URLs",
     description: "Shorten any URL",
     path: "/app/urls",
+    group: "Apps",
+  },
+  {
+    icon: News01Icon,
+    label: "Feed",
+    description: "Curated links with TLDRs",
+    path: "/app/feeds",
     group: "Apps",
   },
   {

@@ -20,6 +20,7 @@ ui/src/
 │   ├── user/            # Authentication & user management
 │   ├── pastes/          # Pastes feature
 │   ├── urls/            # URL shortener feature
+│   ├── feeds/           # Curated link blog
 │   └── tools/           # Data transform utilities
 ├── main.tsx             # App entry point
 └── router.tsx           # Route definitions
@@ -94,6 +95,14 @@ URL shortener.
 - **components/url-result-card.tsx** — Short URL display with copy button.
 - **pages/urls-page/** — Shorten + list URLs at `/app/urls`.
 - **pages/url-page/** — Redirect page at `/r/:slug`.
+
+### `apps/feeds`
+
+Curated link blog with TLDRs.
+
+- **lib/api.ts** — `fetchFeeds`, `createFeed`, `deleteFeed`, `fetchOgMetadata`.
+- **lib/types.ts** — `ApiFeedItem`, `ApiOgMetadata`.
+- **pages/feeds-page/** — Card grid of curated links at `/app/feeds`. Whitelisted authors see an inline creation form with OG metadata auto-fetch.
 
 ### `apps/tools`
 

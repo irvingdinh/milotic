@@ -11,57 +11,72 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-All sixteen data transform/generator/converter utilities and the Command Palette are live. Every planned tool from IDEA.md is now implemented. The welcome page features the command palette as the hero element with a quick access grid of all 18 destinations below.
+All sixteen data transform/generator/converter utilities, Command Palette, and the Feed app are live. Every planned tool from IDEA.md is implemented. The Feed app is the first content-oriented feature — a curated link blog alongside Pastes and URLs.
 
 **What's ready:**
-- **Command Palette** — The signature interaction pattern. Three access methods:
-  - Inline on welcome page (`/`) as the hero element — search, browse, and navigate to any app or tool
-  - `Cmd+K` / `Ctrl+K` overlay on every page — desktop power user shortcut
-  - Search icon button in mobile header (`md:hidden`) — opens palette dialog via custom `open-command-palette` DOM event
-  - Search filters by label and description, keyboard navigation (Arrow Up/Down + Enter), grouped results (Apps + Tools)
-  - Component: `src/apps/core/components/command-palette/`
-- **Welcome Page** — Redesigned with: (1) command palette hero, (2) `Cmd+K` hint (desktop only, hidden on mobile), (3) quick access grid of all 18 destinations (3 cols mobile, 6 cols desktop)
-- `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Single-panel edit-in-place.
-- `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. Two-panel layout (Input + Result).
-- `src/apps/tools/pages/epoch-page/` — Live epoch clock, auto-detect input (timestamp vs date string), structured result table with per-row copy.
-- `src/apps/tools/pages/jwt-decoder-page/` — Auto-decode on paste, expiry status banner (green/red), header JSON, structured payload with per-claim copy and time claim annotations, signature display.
-- `src/apps/tools/pages/uuid-generator-page/` — UUID v4 (Web Crypto), UUID v7 (time-based), ULID (Crockford base32). Count selector (1/5/10), per-row copy, Copy All. No input needed — click to generate.
-- `src/apps/tools/pages/diff-page/` — Two-input panels (Original/Modified), unified diff view with line numbers, green/red highlighting for additions/removals, stats summary (+N additions, -N removals), Copy Diff. Uses `diff` npm package (`diffLines`).
-- `src/apps/tools/pages/hash-generator-page/` — Auto-compute SHA-1, SHA-256, SHA-384, SHA-512 on input change. Web Crypto API (`crypto.subtle.digest`), no external deps. Structured result table with per-row copy, Copy All.
-- `src/apps/tools/pages/regex-tester-page/` — Live pattern matching with highlighted preview (`<mark>` elements), capture group extraction with `$N` labels, flag toggles (g/i/m/s). `/pattern/flags` notation display. Native `RegExp`, no external deps.
-- `src/apps/tools/pages/qr-code-page/` — Reactive QR code rendering on input. Size selector (S/M/L = 128/256/512px), Download PNG, Copy Image. Uses `qrcode.react` (`QRCodeCanvas`). Pairs naturally with the URL shortener.
-- `src/apps/tools/pages/cron-page/` — Visual cron builder with 8 presets, 5-field editor (MIN/HOUR/DOM/MON/DOW), human-readable description, next 5 execution times. Bidirectional sync between expression and fields. No external deps.
-- `src/apps/tools/pages/color-converter-page/` — Bidirectional multi-field color converter: HEX, RGB, HSL, OKLCH. Edit any format, all others update live. Color swatch preview with native color picker. OKLab conversion matrices, no external deps.
-- `src/apps/tools/pages/markdown-preview-page/` — Live two-panel markdown editor with rendered preview. GFM support (tables, task lists, strikethrough). Copy Markdown, Copy HTML (via DOM ref innerHTML), Clear. Sample content on load. Uses `react-markdown` + `remark-gfm` + `@tailwindcss/typography`.
-- `src/apps/tools/pages/lorem-ipsum-page/` — Placeholder text generator. Mode selector (Paragraphs/Sentences/Words), configurable count, "Start with Lorem ipsum..." toggle. Generate, Copy, Clear. No external deps.
-- `src/apps/tools/pages/image-compressor-page/` — Image compressor/converter. Drag-and-drop or file picker input, format selector (PNG/JPEG/WebP), quality presets (Low/Medium/High/Max), side-by-side before/after preview with checkerboard background, file size comparison with savings percentage. Download and Copy Image. Canvas API, no external deps.
-- `src/apps/tools/pages/svg-previewer-page/` — SVG previewer/optimizer. Two-panel layout: SVG markup input + live rendered preview with checkerboard background. Basic optimization (strip comments, metadata, whitespace). Stats bar with original/optimized size and savings, viewBox and dimensions. Copy SVG, Copy Optimized, Download, Clear. Security: sanitizes SVG (strips scripts, event handlers, javascript: URLs). No external deps.
-- `src/apps/tools/pages/placeholder-image-page/` — Placeholder image generator. Solid color or gradient mode, 6 size presets + custom (up to 4096px), dual color pickers, gradient direction (horizontal/vertical/diagonal), optional text label with auto-contrast (sRGB luminance). Live canvas preview, Download PNG, Copy Image. Canvas API, no external deps.
-- Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route + command palette entry.
+- **3 Apps**: Pastes, URLs, Feed (19 destinations total in command palette + quick access grid)
+- **16 Tools**: JSON, Base64, Epoch, JWT, UUID/ULID, Diff, Hash, Regex, QR Code, Cron, Color, Markdown, Lorem Ipsum, Image Compressor, SVG Previewer, Placeholder Image
+- **Command Palette** — Inline on welcome page + `Cmd+K` overlay + mobile search button. 19 items across Apps and Tools groups.
+- **Feed App** (`/app/feeds`) — Curated link blog:
+  - Backend: `FeedEntity` (UUIDv7, url, title, tldr, thumbnail_url, author_id), 5 controllers (list, show, store, destroy, OG metadata)
+  - Frontend: Card grid (1/2/3 cols responsive), inline creation form for whitelisted authors, search + pagination
+  - OG metadata auto-fetch: "Fetch OG" button extracts title, description, image from source page's Open Graph tags
+  - Whitelist-gated: only `irvingdinh@gmail.com` can post. Viewing is public.
+  - Pattern: `apps/feeds/` with `lib/api.ts`, `lib/types.ts`, `pages/feeds-page/`
+- **Mobile UX**: All pages verified on 390x844. iOS zoom prevention (text-base md:text-sm), mobile search button, responsive grids.
 
-**Completed tiers from IDEA.md:**
-- High frequency (3/3): JSON Formatter, Base64, Epoch Converter
-- Medium frequency (3/3): JWT Decoder, Diff Tool, UUID/ULID Generator
-- Lower frequency, high value (2/2): Regex Tester, Cron Expression Builder
-- Generator & converter (8/8): Hash Generator, QR Code Generator, Color Converter, Markdown Preview, Lorem Ipsum Generator, Image Compressor, SVG Previewer, Placeholder Image Generator
-- Interaction model: Command Palette (done)
-
-**All data transform and generator/converter tools from IDEA.md are now complete.**
+**Completed from IDEA.md:**
+- All data transform tools (16/16)
+- Command Palette (done)
+- Feed app V1 (done, without AI TLDR)
 
 **Next candidates (pick one):**
 - Playwright login automation (Human Steering item — unblocking testing)
-- Credits system / AI tools (requires backend work)
-- Feed app (curated link blog with TLDR)
+- Credits system / AI tools (requires backend work — see IDEA.md for spec)
+- Feed AI TLDR integration (requires credits system first)
 
 **Architecture notes:**
-- Tools module has no `lib/` directory — each tool is a self-contained page component
-- All tools are stateless, no auth required
-- Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
-- Adding a new tool: create page component, add route in `router.tsx`, add sidebar entry in `app-sidebar.tsx`, add to `ITEMS` in `command-palette.tsx`, add to `QUICK_ACCESS` in `welcome-page.tsx`
-- Fifteen UX patterns established: single-panel edit-in-place (JSON), two-panel Input/Result (Base64), structured result table with live clock (Epoch), auto-decode with structured claims (JWT), click-to-generate list with bulk count (UUID/ULID), two-input comparison with unified diff view (Diff), reactive auto-compute with structured results (Hash), reactive live-match with highlighted preview (Regex), reactive visual output with export actions (QR Code), reactive visual builder with presets and execution preview (Cron), bidirectional multi-field sync with visual preview (Color), two-panel live preview with rendered output (Markdown), drag-and-drop file input with side-by-side before/after preview (Image Compressor), two-panel input/preview with optimization stats (SVG Previewer), configure-and-preview generator with live canvas (Placeholder Image). Pick whichever suits the tool's UX.
-- External tool dependencies: `diff` (for Diff tool), `qrcode.react` (for QR Code tool), `react-markdown` + `remark-gfm` + `@tailwindcss/typography` (for Markdown Preview).
+- Apps: Pastes (`apps/pastes/`), URLs (`apps/urls/`), Feed (`apps/feeds/`) — each has `lib/api.ts`, `lib/types.ts`, pages
+- Tools: `apps/tools/pages/{tool-name}-page/` — self-contained page components, no lib needed
+- Adding a new app: create `apps/{name}/` with lib + pages, add entity + controllers in API, add route, sidebar, command palette, welcome page entries
+- Feed entity gotcha: `thumbnail_url` must use `@Column({ type: 'varchar', nullable: true })` — TypeORM + better-sqlite3 can't infer `string | null` union types, defaults to "Object" which is unsupported
+- OG controller must be registered BEFORE the `:id` show controller to avoid NestJS treating "og" as an ID parameter
 
 ## Sessions
+
+### Session 22: Feed App — curated link blog with OG metadata (2026-04-05)
+
+**Task picked:** "Feed app" from IDEA.md — the first content-oriented feature, turning irv.sh from a tools site into a personal brand portal. All 16 data transform tools were complete, making this the natural next step. Chosen because it exercises the full stack (NestJS entity + controllers + React page) and adds a new dimension to the site.
+
+**What was done:**
+- Built Feed app — full-stack feature:
+  - **Backend** (NestJS + TypeORM + SQLite):
+    - `FeedEntity`: id (UUIDv7), url, title, tldr (text), thumbnail_url (varchar, nullable), author_id (FK), created_at, updated_at
+    - 5 controllers: list (public, paginated, searchable), show (public), store (auth + whitelisted), destroy (auth + owner), OG metadata fetch (auth)
+    - OG metadata endpoint: fetches source URL, extracts og:title, og:description, og:image via regex. Falls back to `<title>` and `description` meta. 10s timeout.
+    - Whitelist-gated creation: only `irvingdinh@gmail.com` can post
+  - **Frontend** (React + TanStack Query):
+    - Card grid layout: 1 col mobile, 2 cols tablet, 3 cols desktop
+    - Each card: aspect-video thumbnail (or diamond placeholder), title (2-line clamp), TLDR (3-line clamp), author name, date
+    - Cards link to external source URL (target="_blank")
+    - Inline creation form (visible to whitelisted authors only): URL input + "Fetch OG" button, title, TLDR, thumbnail URL, Post button
+    - Delete button for authors
+    - Search and pagination
+    - Empty state: "No links yet."
+  - Added Feed to sidebar (News01Icon), command palette (19 items total), welcome page quick access (19 tiles)
+- Fixed TypeORM entity bug: `@Column({ nullable: true })` with `string | null` type causes "Data type Object not supported" on better-sqlite3. Fixed by explicit `@Column({ type: 'varchar', nullable: true })`.
+- Verified lint, build, deploy, and Playwright screenshots on desktop (1280x720) and mobile (390x844)
+
+**Files changed:**
+- Created: `api/src/core/entities/feed.entity.ts`
+- Created: `api/src/apps/controllers/feeds/` (index, show, store, destroy, og controllers + barrel)
+- Modified: `api/src/core/entities/index.ts`, `api/src/apps/controllers/index.ts`, `api/src/apps/apps.module.ts`
+- Created: `ui/src/apps/feeds/lib/types.ts`, `ui/src/apps/feeds/lib/api.ts`
+- Created: `ui/src/apps/feeds/pages/feeds-page/feeds-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx`, `ui/src/apps/core/components/app-layout/app-sidebar.tsx`
+- Modified: `ui/src/apps/core/components/command-palette/command-palette.tsx`
+- Modified: `ui/src/apps/core/pages/welcome-page/welcome-page.tsx`
+- Docs: `docs/FEED.md` (new), `docs/UI_ARCHITECTURE.md` (updated), `dist/NOTE.md`
 
 ### Session 21: Mobile UX Audit — polish and navigation fixes (2026-04-05)
 
