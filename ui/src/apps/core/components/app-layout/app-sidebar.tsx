@@ -1,4 +1,5 @@
 import {
+  EnergyIcon,
   Link04Icon,
   Note01Icon,
   SourceCodeIcon,
@@ -58,6 +59,14 @@ export const AppSidebar = () => {
                 <Link to="/app/tools/json">
                   <HugeiconsIcon icon={SourceCodeIcon} className="size-4" />
                   JSON Formatter
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/app/tools/base64">
+                  <HugeiconsIcon icon={EnergyIcon} className="size-4" />
+                  Base64
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

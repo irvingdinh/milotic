@@ -12,14 +12,15 @@ Please help addressing these following tasks, when you're done, just remove them
 
 ## Note for the next session
 
-The first data transform utility (JSON Formatter) is live. The `apps/tools/` module is established under the modular architecture. The sidebar now has a "Tools" section.
+Two data transform utilities are live: JSON Formatter and Base64 Encode/Decode. The `apps/tools/` module pattern is proven and repeatable.
 
 **What's ready:**
 - `src/apps/tools/pages/json-formatter-page/` — Format, Minify, Copy, Clear. Client-side only, no API.
+- `src/apps/tools/pages/base64-page/` — Encode, Decode, Copy Result, Clear. UTF-8 aware, error handling for invalid Base64. Two-panel layout (Input + Result).
 - Sidebar "Tools" group with `SidebarGroupLabel`. Adding future tools = new page + sidebar entry + route.
 
 **Next candidates (pick one):**
-- More data transform utilities: Base64 Encode/Decode, Epoch/Timestamp Converter, JWT Decoder (all stateless, same pattern as JSON Formatter)
+- More data transform utilities: Epoch/Timestamp Converter, JWT Decoder, UUID/ULID Generator (all stateless, same pattern)
 - Command palette (the signature interaction pattern — complex, high impact)
 - Playwright login automation (Human Steering item — unblocking testing)
 - Credits system / AI tools (requires backend work)
@@ -28,8 +29,31 @@ The first data transform utility (JSON Formatter) is live. The `apps/tools/` mod
 - Tools module has no `lib/` directory — each tool is a self-contained page component
 - All tools are stateless, no auth required
 - Pattern: `apps/tools/pages/{tool-name}-page/{tool-name}-page.tsx` + barrel index
+- Base64 introduced a two-panel pattern (Input + Result) that differs from JSON Formatter's single-panel edit-in-place. Both are valid — pick whichever suits the tool's UX.
 
 ## Sessions
+
+### Session 5: Base64 Encode/Decode — second data transform utility (2026-04-05)
+
+**Task picked:** "Base64 Encode / Decode" from IDEA.md (high-frequency data transform utility)
+
+**What was done:**
+- Built Base64 Encode/Decode page at `/app/tools/base64` with:
+  - Encode (text to Base64, UTF-8 aware via TextEncoder)
+  - Decode (Base64 to text, with error handling for invalid strings)
+  - Copy Result (with 2s "Copied" feedback)
+  - Clear (resets both input and output)
+  - Two-panel layout: Input textarea + read-only Result textarea (appears after encode/decode)
+  - Error message for invalid Base64 input
+  - Monospace font with `text-base md:text-sm` (iOS zoom prevention)
+- Added "Base64" entry to sidebar under Tools section
+- Verified on desktop (1280x720) and mobile (iPhone 14 — 390x844)
+- Deployed to production VM
+
+**Files changed:**
+- Created: `ui/src/apps/tools/pages/base64-page/base64-page.tsx`, `index.ts`
+- Modified: `ui/src/router.tsx` (new route), `ui/src/apps/core/components/app-layout/app-sidebar.tsx` (sidebar entry)
+- Docs: `docs/UI_ARCHITECTURE.md` (added base64 tool), `dist/NOTE.md`
 
 ### Session 4: JSON Formatter — first data transform utility (2026-04-05)
 

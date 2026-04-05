@@ -99,8 +99,9 @@ URL shortener.
 Stateless data transform utilities. No API calls, no database — everything runs client-side.
 
 - **pages/json-formatter-page/** — JSON format, minify, and validate at `/app/tools/json`.
+- **pages/base64-page/** — Base64 encode/decode with UTF-8 support at `/app/tools/base64`.
 
-Tools are grouped under a "Tools" section in the sidebar. Future tools (Base64, Epoch converter, JWT decoder, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
+Tools are grouped under a "Tools" section in the sidebar. Future tools (Epoch converter, JWT decoder, etc.) follow the same pattern: a page component under `pages/` with no `lib/` needed.
 
 ## Adding a New Module
 
