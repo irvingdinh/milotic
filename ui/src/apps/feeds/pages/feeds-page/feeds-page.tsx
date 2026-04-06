@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { Container } from "@/apps/core/components/container";
 import {
@@ -256,11 +256,9 @@ export const FeedsPage = () => {
             <>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {feedsQuery.data.data.map((item) => (
-                  <a
+                  <Link
                     key={item.id}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    to={`/app/feeds/${item.id}`}
                     className="border-border hover:bg-muted/50 group flex flex-col overflow-hidden rounded-xl border transition-colors"
                   >
                     {/* Thumbnail */}
@@ -313,7 +311,7 @@ export const FeedsPage = () => {
                         </button>
                       </div>
                     )}
-                  </a>
+                  </Link>
                 ))}
               </div>
 

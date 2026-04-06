@@ -13,6 +13,7 @@ const PastePage = lazy(() => import("./apps/pastes/pages/paste-page"));
 const PastesPage = lazy(() => import("./apps/pastes/pages/pastes-page"));
 const UrlPage = lazy(() => import("./apps/urls/pages/url-page"));
 const UrlsPage = lazy(() => import("./apps/urls/pages/urls-page"));
+const FeedPage = lazy(() => import("./apps/feeds/pages/feed-page"));
 const FeedsPage = lazy(() => import("./apps/feeds/pages/feeds-page"));
 const JsonFormatterPage = lazy(
   () => import("./apps/tools/pages/json-formatter-page"),
@@ -87,6 +88,7 @@ export const Router = () => {
             <Route path="/app/pastes/:id" element={<PastePage />} />
             <Route path="/app/urls" element={<UrlsPage />} />
             <Route path="/app/feeds" element={<FeedsPage />} />
+            <Route path="/app/feeds/:id" element={<FeedPage />} />
             <Route path="/app/tools/json" element={<JsonFormatterPage />} />
             <Route path="/app/tools/base64" element={<Base64Page />} />
             <Route path="/app/tools/epoch" element={<EpochPage />} />

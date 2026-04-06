@@ -1,6 +1,12 @@
 import type { PaginationMeta } from "@/apps/core/lib/types";
 import type { ApiFeedItem, ApiOgMetadata } from "@/apps/feeds/lib/types";
 
+export async function fetchFeed(id: string): Promise<{ data: ApiFeedItem }> {
+  const res = await fetch(`/api/apps/feeds/${id}`);
+  if (!res.ok) throw new Error("Feed item not found");
+  return res.json();
+}
+
 export async function fetchFeeds(params: {
   page?: number;
   search?: string;
